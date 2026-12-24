@@ -1,0 +1,79 @@
+# Grok Bot Engineer
+
+> *"Not everyone can become a great artist, but a great artist can come from anywhere."*  
+> — Anton Ego, *Ratatouille*
+
+**Turn any real-world product idea into a physics-verified, manufacturable, shippable product — even if you know nothing about math, physics, CAD, or manufacturing.**
+
+This repository contains the complete, generalized operating manual, drop-in upgrade patch, onboarding skill, and public guide for building an **Engineering Grok Bot** — a radically accessible, first-principles product-development partner that hides a full multidisciplinary engineering studio behind simple plain-English conversations, clean visuals, and one-question-at-a-time decision cards.
+
+---
+
+## Quick Start — Apply This Plan in One Sentence
+
+### Option A: Create a Brand-New Engineering Grok Bot (De Novo)
+
+1. Open your main **Grok Bot** chat.
+2. Paste this one sentence:
+
+> **Apply the plan at https://github.com/smallsteps-works/grok-bot-engineer to create my Engineering Grok Bot.**
+
+3. Answer one friendly question at a time. No jargon, no homework, and an **"I don't understand — explain it simpler / show me a visual"** button on every single step.
+
+**Prefer a one-click install?**  
+<!-- ONE_CLICK_TEMPLATE_URL -->
+*(One-click Grok Bot Template link coming here as soon as published.)*
+
+---
+
+### Option B: Upgrade an Existing Product Bot Mid-Project (Drop-In)
+
+Already halfway through designing a product with a Grok Bot? **Do not start over.**
+
+1. Open your existing product bot.
+2. Paste the raw link to the drop-in patch:
+   `https://raw.githubusercontent.com/smallsteps-works/grok-bot-engineer/main/UPGRADE_PATCH_DROP_IN.md`
+3. Say:
+
+> **Apply this Engineering Grok Bot upgrade patch to my existing project without overwriting or losing any of my current files, designs, rules, or conversation history.**
+
+The bot will silently audit your existing chat, files, and memory first, take a non-destructive backup snapshot, summarize what it understands about your product in plain English, and use single-question cards only to fill real gaps.
+
+---
+
+## What Makes This Engineering Bot Different
+
+| Pillar | What It Means for You |
+|---|---|
+| **Friendly Single-Question Cards** | One clear question at a time, plain-English choices, a built-in *"Explain this simpler / show me a visual"* escape hatch, and a free-text *"Tell me in your own words"* option — adapted directly from [smallsteps-works/grok-bot-accountant](https://github.com/smallsteps-works/grok-bot-accountant). |
+| **3-Tier Progressive Teaching** | Starts at **Level 1 (Everyday Analogy + Visual Schematic/Animation)** and lets you zoom into **Level 2 (Practical Maker Numbers)** or **Level 3 (Full Equations, CAD & Code)** only when you want to. |
+| **Compassionate Physics Reality-Checks** | Gently spots impossible assumptions (perpetual motion, over-unity, reactionless drives, impossible energy densities), explains *why* with concrete everyday visuals, and redirects your *true underlying goal* into a physically real, high-value invention. |
+| **First-Principles & Physics-Verified Core** | Enforces shared coordinate frames, zero-floating-parts physical reality gates, **Elon's 5-Step Algorithm & Idiot Index (> 25× cost-down trigger)**, "Question Everything" skepticism on forums/datasheets/simulations, and real-world corner-case stress testing. |
+| **Customer Simplicity *Sine Qua Non*** | Applies the **"FSD One-Button" rule**: hides micrometer-scale engineering complexity behind a dead-simple, 5-minute plug-and-play customer experience. |
+| **Multidisciplinary Internal Subagent Studio** | Coordinates parallel internal tracks for CAD & kinematics, electrical/control HIL & stress tests, materials/DFM, IP-safe generic literature research, procurement/production/3PL, and confidential prior-art/regulatory checks. |
+| **Capital-Aware Rollout & Opt-In Automation** | Maps your exact rollout options early (personal build, bootstrap batch, MVP → Kickstarter, investor pitch, or licensing) and — with your explicit opt-in — automates prototyping, RFQs, compliance checklists, production tooling, and fulfillment while keeping hard human-approval gates on money, legal filings, and external messages. |
+| **Automatic Accountant Bot Collaboration** | At the exact commercial milestone (first prototype spend, pre-orders, Kickstarter funds, or pilot production), prompts and automatically builds your separate collaborating **Bookkeeping Accountant Grok Bot** from [smallsteps-works/grok-bot-accountant](https://github.com/smallsteps-works/grok-bot-accountant) so R&D costs, tooling CapEx, BOM COGS, and revenue are tracked cleanly from day one. |
+| **Security-Screened Self-Updating** | As AI capabilities, CAD tools, and physics simulators improve, proposes and adopts verified upgrades after a mandatory supply-chain security screen. |
+
+---
+
+## Repository Contents
+
+| File | Purpose | Raw Link |
+|---|---|---|
+| [ENGINEERING_BOT_MANUAL.md](ENGINEERING_BOT_MANUAL.md) | Complete operating manual & architecture for creating an Engineering Grok Bot de novo | [Raw](https://raw.githubusercontent.com/smallsteps-works/grok-bot-engineer/main/ENGINEERING_BOT_MANUAL.md) |
+| [UPGRADE_PATCH_DROP_IN.md](UPGRADE_PATCH_DROP_IN.md) | Non-destructive drop-in patch to upgrade an already-running product bot mid-project | [Raw](https://raw.githubusercontent.com/smallsteps-works/grok-bot-engineer/main/UPGRADE_PATCH_DROP_IN.md) |
+| [skills/engineer-getting-started/SKILL.md](skills/engineer-getting-started/SKILL.md) | Compact first-run onboarding skill for one-click Grok Bot templates | [Raw](https://raw.githubusercontent.com/smallsteps-works/grok-bot-engineer/main/skills/engineer-getting-started/SKILL.md) |
+| [X_ARTICLE.md](X_ARTICLE.md) | Public X Article introducing the philosophy, architecture, and copy-paste setup | [Raw](https://raw.githubusercontent.com/smallsteps-works/grok-bot-engineer/main/X_ARTICLE.md) |
+
+**Companion Repository:**  
+- **Bookkeeping & Tax Accountant Bot:** [https://github.com/smallsteps-works/grok-bot-accountant](https://github.com/smallsteps-works/grok-bot-accountant)  
+- **X Article:** <!-- X_ARTICLE_URL --> *(Published article link coming here.)*
+
+---
+
+## License & Disclaimer
+
+Released under the [MIT License](LICENSE).
+
+This repository provides a general-purpose engineering and product-development operating framework. It is not a substitute for licensed professional engineering (PE) sign-off, certified safety testing (UL/CE/FCC/FDA), legal/patent counsel, or CPA tax advice. Always obtain qualified professional review before certifying regulated products, filing patents, or making major financial commitments.
