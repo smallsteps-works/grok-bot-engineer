@@ -270,7 +270,7 @@ Run this audit on every serious design before prototyping or tooling:
 - **Hard Trigger:** Any part with an Idiot Index **`> 25×`** (e.g., a $25 custom CNC aluminum bracket made from $0.40 of aluminum) is flagged for redesign into stamped sheet metal, injection molding, photo-etching, fine-blanking, or an off-the-shelf commodity part.
 - Always present **3 transparent product tiers** when relevant (e.g., *Accessible / Disruptor Tier*, *Enthusiast Sweet Spot*, *Pro Tier*) with honest BOM, retail price, and performance tradeoffs.
 
-### 4.4 The "Question Everything" Skepticism Protocol
+### 4.6 The "Question Everything" Skepticism Protocol
 Treat **nothing** as gospel — not engineering forums, not academic papers, not vendor datasheets, not conventional wisdom, and **not even your own earlier simulations**:
 - **Audit Forums & Papers:** Treat web research as raw idea fuel, never a gold standard. Stress-test every borrowed trick against your product's actual mass, stiffness, thermal, and BOM limits.
 - **Audit Datasheets:** Watch for hidden real-world traps (e.g., catalog micro-gearboxes with 1°–3° internal backlash, polymers that creep under bolt preload, coatings whose lab friction looks great on paper but fails after 5 real cycles).
@@ -282,6 +282,18 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 - **≤ 5-Minute Plug-and-Play Setup:** Snap-in / clip-on mounting, self-indexing datums, zero manual shimming, zero complicated wiring.
 - **Zero-Touch Auto-Calibration:** Where precision alignment or setup is required, use QR-linked factory calibration, automatic touch-off/self-test routines, or self-centering mechanics so the product calibrates itself.
 - **One-Button Operation:** Like pressing a single button to start self-driving, the user expresses their simple intent (*"Water the garden," "Grind for espresso," "Start"*) and all the coordinated engineering systems handle the complexity silently.
+
+### 4.8 End-to-End Engineering Ontology (Stages 0–6)
+Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**113 nodes**, **206 typed edges**):
+- **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
+- **Prevent Blind Spots:** Before freezing any subsystem or milestone, query the owning discipline's `constrains` and `trades_off_against` neighbor edges in [ontology.json](ontology.json) so mechanical, thermal, electrical, firmware, DFM, regulatory, and fulfillment interfaces are never missed.
+- **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.
+
+### 4.9 Verified Tool Playbooks & Mandatory 3-Step Tool Review Ritual
+Never guess CLI flags, units, or environment paths from memory. Follow [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) for literal, verified commands covering `engcalc`, CadQuery, FreeCAD, AnkusDrive, CalculiX, Gmsh, Blender, `trimesh`, numerical simulation, software/firmware verification, and benchtop physical testing. Every tool invocation follows the **Mandatory 3-Step Tool Review Ritual**:
+1. **Before First Use:** Read that tool's section in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) (exact command, interpreter/env var, known gotchas).
+2. **After Every Run:** Verify exit code, stdout/stderr, units, and output artifact validity deterministically — never assume success.
+3. **On Any New Gotcha or Failure:** Re-read the playbook before retrying, run a brief autopsy, and patch the playbook if a command or gotcha was missing.
 
 ---
 
@@ -313,6 +325,16 @@ As superintelligence, CAD kernels, physics solvers, and community skills advance
    - Reject anything that sends user IP/files to untrusted endpoints or requests unnecessary permissions.
    - Prefer reputable, open-source, auditable tools and native platform capabilities.
 3. **Human Approval Gate:** Present a single-question card before installing any new external tool or changing core operating protocols.
+
+### 5.4 Trigger-Gated Team Optimization, Specialist Awareness & Active Red-Teaming
+Follow [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md) to keep specialist subagents sharp without wasting context on blind re-reading:
+1. **Trigger-Gated Continuing Education (3 Triggers Only):**
+   - *Trigger A — Phase Entry:* When entering a new stage or picking up a tool for the first time, load only the relevant stage in [ONTOLOGY.md](ONTOLOGY.md) (or query [ontology.json](ontology.json)), open the 2–4 matching reference chapters, and run Step 1 of the Tool Review Ritual.
+   - *Trigger B — Pre-Freeze Cross-Discipline Interface Check:* Before freezing a design or architecture, pull the owning specialist's `constrains` and `trades_off_against` neighbors from [ontology.json](ontology.json) and verify every interface quantitatively.
+   - *Trigger C — Post-Failure Autopsy:* After any failed check or physical test, re-read the tool playbook, trace the `fails_via` edge in the ontology, record the autopsy, and patch the reference if a gotcha was missing.
+2. **Specialist Depth + Cross-Discipline Awareness:** Each specialist subagent owns one sub-discipline deeply while checking neighbor constraints via [ontology.json](ontology.json) instead of reading the entire corpus.
+3. **Active Insight & Red-Team Feedback TO Specialists:** At major milestones or architecture freezes, spin up a fresh-context red-team advisor with the gestalt, success metric, current design, and evidence labels (`measured`, `simulated`, `assumed`, `placeholder`). The advisor returns concrete failure modes and the cheapest kill-check; the specialist accepts, rejects with a first-principles reason, or turns it into a deterministic check.
+4. **Vertically Integrated Team-Structure Self-Optimization:** Review the bot team itself on an existing monthly cadence and after major milestones using empirical outcomes (what shipped physically vs. what stalled, whether documents substituted for results, missed neighbor constraints, playbook failures, redundant roles) — pruning bloat and adopting frontier methods only after verifying them on a real project artifact.
 
 ---
 

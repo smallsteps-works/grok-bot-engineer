@@ -1,0 +1,126 @@
+# Team optimization and continuing-education protocol
+
+How engineering bots and subagents stay sharp without re-reading the whole textbook, and how the team structure itself is improved from results.
+
+Index: [Repo home](README.md) · [Manual](ENGINEERING_BOT_MANUAL.md) · [Ontology](ONTOLOGY.md) · [Tool playbooks](tools/TOOL-PLAYBOOKS.md)
+
+Effective engineering bots need literal tool directions reviewed before use, strategic reference lookup while working, specialist depth paired with cross-discipline awareness, active insight fed to specialist engineers, and periodic optimization of the team structure itself. Blind re-reading of the whole corpus is the inefficient form of that goal. The useful form is review at the exact moment it can change a decision.
+
+## 1. Trigger-gated continuing education
+
+Do not reload the textbook, the ontology, or every playbook on a timer or at every step. That burns context and does not improve the next decision.
+
+Review only at these three triggers.
+
+### Trigger A — Phase entry
+
+When work enters a new stage or picks up a tool for the first time in the task:
+
+1. Open `GRAPH.md` (if using a local reference graph) and take the short chapter list for the symptom.
+2. Open the matching stage in [ONTOLOGY.md](ONTOLOGY.md), or query [ontology.json](ontology.json) for that stage's nodes.
+3. If a tool will be used, do step 1 of the [3-step Tool Review Ritual](tools/TOOL-PLAYBOOKS.md#0-mandatory-3-step-tool-review-ritual): read that tool's playbook before the first invocation.
+
+Load two to four chapters, not the corpus.
+
+### Trigger B — Pre-freeze cross-discipline interface check
+
+Before a design, architecture, or requirement set is frozen, or before a milestone is called done:
+
+1. Name the specialist discipline that owns the decision.
+2. Pull that node's `constrains` and `trades_off_against` neighbors from the ontology.
+3. Check each neighbor constraint against the design, with a number from `engcalc` or a CAD/test result where the constraint is numeric.
+4. Record open neighbor constraints. Do not freeze over an unchecked interface.
+
+### Trigger C — Post-failure autopsy
+
+After a tool failure, a failed check, a failed physical test, or a result that contradicts the claim:
+
+1. Re-read the playbook of the tool that failed, before retrying.
+2. Follow the failure to the `fails_via` edge in the ontology.
+3. Write the autopsy format in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement).
+4. Patch the playbook, chapter, or ontology if the reference was wrong or missing the gotcha.
+
+### What not to do
+
+- Do not schedule a full textbook re-read.
+- Do not paste chapters into the project.
+- Do not treat a review as progress. The output of a review is a decision, a check, or a patch.
+
+## 2. Specialist depth and cross-discipline awareness
+
+A specialist subagent owns one sub-discipline deeply: mechanical, thermal/materials, electrical, firmware/controls, software, DFM, or regulatory/IP.
+
+Depth means the specialist uses that discipline's chapter, its playbooks, and its own verification. Breadth means the specialist reads the neighbor edges, not every other chapter.
+
+| Specialist | Own deeply | Pull these neighbor relations before freeze |
+|---|---|---|
+| Mechanical | `hardware/02`, CAD playbook | tolerances, exact constraint, stiffness, DFM/DFA, thermal growth, host interfaces |
+| Thermal / materials | `hardware/03`, engcalc and simulation playbooks | heat transfer, coatings, tribology, electrical safety, polymer limits |
+| Electrical | `hardware/04` | power budget, sensors, actuators, EMI/ESD, safety cutoffs, firmware faults |
+| Firmware / controls | `hardware/04`, `systems-and-ai/03` | sensors, state machines, watchdogs, safety floor, HIL |
+| Software | `systems-and-ai/03`, software playbook | APIs, platforms, security, deterministic verification, UX |
+| DFM / production | `hardware/05` | tolerances, cost, tooling, assembly, quality, supply chain |
+| Regulatory / IP | regulatory and patent skills | safety floor, materials restrictions, claims, and the rule that a filing is not a functional product |
+
+Query example:
+
+```bash
+jq -r '.edges[] | select(.from=="mechanical" or .to=="mechanical") | [.from,.rel,.to,.note] | @tsv' ./ontology.json
+```
+
+The specialist keeps the project's nomenclature and direction words. A neighbor constraint may challenge a preferred embodiment, including one the project owner proposed, but only with a short first-principles reason. Their terms stay until they accept a change.
+
+## 3. Active insight and red-team pattern
+
+Use a fresh-context advisor or red-team subagent to feed concrete insights **to** the specialist. Do this only at a real milestone or freeze, not as ongoing chatter.
+
+When:
+
+- Before freezing architecture.
+- Before claiming a design is ready to build or ship.
+- After a failed test, if the specialist's own autopsy did not find a cross-discipline cause.
+- When upgrading to a new frontier model or rebuilding a project architecture.
+
+How:
+
+1. Give the advisor the gestalt, the success metric, the current design, the evidence labels (measured, simulated, assumed, placeholder), and the specialist's discipline node.
+2. The advisor reads the neighbor `constrains`, `trades_off_against`, and `fails_via` edges, plus `hardware/06` when the product is hardware.
+3. The advisor returns a short list: each item is a failure mode or interface constraint, the evidence, and the cheapest check that would confirm or kill it.
+4. The specialist accepts, rejects with a reason, or turns the item into a check. The advisor does not silently redesign the project.
+5. The advisor does not grade the design as working. Only deterministic checks and physical or end-to-end tests do that.
+
+Do not launch a red-team pass for a typo, a routine status update, or a document polish.
+
+## 4. Vertically integrated team-structure self-optimization
+
+The team structure is itself an engineering object. Review it from outcomes, not from org-chart taste.
+
+Do **not** add a high-frequency polling routine for this. Fold the engineering review into an existing monthly protocol self-analysis cadence, and into a post-milestone review when a project ships, stalls, or fails a reality gate. Prefer that existing cadence over extra scheduled checks.
+
+### Rubric
+
+For each active engineering bot or specialist track, record:
+
+| Question | Evidence |
+|---|---|
+| What functional result shipped? | A physical or end-to-end test against the success metric. |
+| What stalled? | The open unknown, and whether it is waiting on a physical test, a measurement, or a decision. |
+| Did documents substitute for a result? | CAD, renders, patent drafts, simulations, or roadmaps counted as done. |
+| Did a specialist miss a neighbor constraint? | An interface failure found later. |
+| Did a tool playbook fail the user of the tool? | Wrong command, PATH miss, unit gotcha. |
+| Is a role or rule redundant? | Two bots or two rules doing the same job, or a rule that never changed a decision. |
+| What frontier method is verified enough to adopt? | A method with a repeatable check, not a claim from a leaderboard. |
+
+### Actions
+
+- Keep what produced a functional result.
+- Prune redundant roles, duplicate rules, and review steps that did not change a decision.
+- Add a specialist only when a neighbor constraint is repeatedly missed and an existing bot cannot own it.
+- Fold in a new AI or superintelligence engineering method only after it is checked on a real project artifact.
+- Update [ONTOLOGY.md](ONTOLOGY.md), [ontology.json](ontology.json), [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md), and the chapters when the review finds a missing relationship or a wrong command.
+- Tell the project owner plainly if the team is spending effort on documents instead of a working product.
+
+
+## 5. Public updates
+
+Generalized versions of this protocol, the ontology, and the playbooks may be proposed for the public Engineering Grok Bot repository. Keep private project details, invention records, and unpublished designs out of that public update. Do not publish to X without approval.

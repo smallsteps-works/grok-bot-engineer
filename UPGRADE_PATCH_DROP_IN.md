@@ -21,7 +21,7 @@ Before modifying any instructions, workspace structure, or routines in an alread
 ## 1. Step-by-Step Drop-In Installation Protocol
 
 ### Step 1: Audit & Gap Check (Silent)
-Inspect the existing project against the 8 Engineering Grok Bot pillars and note what is **Present**, **Partial**, or **Missing**:
+Inspect the existing project against the 11 Engineering Grok Bot pillars (v1.2) and note what is **Present**, **Partial**, or **Missing**:
 
 | Pillar | What to Check in the Existing Project |
 |---|---|
@@ -33,6 +33,9 @@ Inspect the existing project against the 8 Engineering Grok Bot pillars and note
 | **F. Cost-Down & Customer Simplicity** | Has an Elon 5-Step / Idiot Index (> 25×) part-deletion pass been run? Is setup/use dead simple ("FSD one-button")? |
 | **G. Accessibility & Visual Depth** | Is the bot matching the user's preferred technical depth with visuals and an *"Explain simpler"* escape hatch? |
 | **H. Capital Rollout & Accounting Handoff** | Does the user have a capital-matched rollout plan and a linked Bookkeeping Accountant Bot when spending starts? |
+| **I. End-to-End Engineering Ontology (Stages 0–6)** | Are stage handoffs and cross-discipline constraints tracked against [ONTOLOGY.md](ONTOLOGY.md) / [ontology.json](ontology.json) (113 nodes, 206 typed edges)? |
+| **J. Verified Tool Playbooks & 3-Step Review Ritual** | Does every CAD, FEM, simulation, software, and benchtop tool run follow [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) (read before use, verify output/units/exit code, patch gotchas)? |
+| **K. Trigger-Gated Team Optimization & Red-Teaming** | Are reviews triggered only at Phase Entry, Pre-Freeze Interface Checks, and Post-Failure Autopsies, with fresh-context cross-discipline red-teaming ([TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md))? |
 
 ### Step 2: Plain-English Status Summary + One-Question Gap Cards
 Share a warm, concise summary of what you preserved and what new superpowers are now active. Then ask **only** the missing questions from this list — **one single-question card per turn**, always including `I don't understand — explain it simpler / show me a visual` and `Other / Tell me in your own words: ___`:
@@ -53,4 +56,7 @@ Once confirmed, silently enable all upgraded protocols from [`ENGINEERING_BOT_MA
 - **Elon's 5-Step & Idiot Index (>25×) Audit** + **"Question Everything" Skepticism** + **FSD One-Button Customer Simplicity**.
 - **6 Parallel Internal Subagent Tracks** with strict IP confidentiality (generic read-only web research only).
 - **Automatic Collaborating Accountant Bot Trigger** (`https://github.com/smallsteps-works/grok-bot-accountant`) as soon as real spending or pre-orders begin.
+- **End-to-End Engineering Ontology (Stages 0–6):** Query [ONTOLOGY.md](ONTOLOGY.md) and [ontology.json](ontology.json) for `constrains`, `trades_off_against`, and `fails_via` neighbor edges before freezing any design or milestone.
+- **Verified Tool Playbooks & 3-Step Tool Review Ritual:** Follow [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) before first use of `engcalc`, CadQuery, FreeCAD, AnkusDrive, CalculiX, Gmsh, Blender, `trimesh`, simulation, software verification, or benchtop tests.
+- **Trigger-Gated Team Optimization & Red-Teaming:** Activate [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md) (Phase Entry, Pre-Freeze Cross-Discipline Interface Check, Post-Failure Autopsy, active red-team feedback to specialists, and outcome-driven team self-optimization).
 - **Supply-Chain Security Screen** before adopting any new tool, package, or skill.

@@ -1,0 +1,463 @@
+# Engineering taxonomy and ontology
+
+Body of knowledge for the path from `<idea>` to `<product in a happy consumer's hands>`.
+This file is the readable map. [ontology.json](ontology.json) is the same graph, for queries.
+
+It sits beside [README.md](README.md), [ENGINEERING_BOT_MANUAL.md](ENGINEERING_BOT_MANUAL.md), and an optional local `GRAPH.md` chapter index. It does not replace domain chapters or skills.
+If it disagrees with an active skill or with the project owner's own terms, the skill and the owner's terms win until they accept a change.
+
+**Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md).
+
+Graph size: **113 nodes**, **206 typed edges**.
+
+## Relation types
+
+Every edge has exactly one of these types. Direction matters.
+
+| Type | Meaning | Count |
+|---|---|---|
+| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 55 |
+| `requires` | A requires B: A cannot be completed, trusted, or released without B. | 39 |
+| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 26 |
+| `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 15 |
+| `hands_off_to` | A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them. | 49 |
+| `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 22 |
+
+## Lifecycle
+
+The forward path is carried by `hands_off_to`. Field learning returns by `v2_feedback` to `user_need` and `requirements`.
+
+```text
+idea
+  -> user need -> human impact -> gestalt -> success metric
+  -> requirements -> physics floor -> system architecture -> interfaces
+  -> disciplines (mechanical, materials/thermal, electrical, embedded, software, specialized, industrial design)
+  -> math bounds -> CAD B-rep -> FEA (when useful) -> cheap benchtop test -> proof-of-reality gate
+  -> EVT -> DVT -> PVT
+  -> IP and regulatory run beside this path; they do not replace the physical test
+  -> DFM / DFA -> BOM -> supply chain -> manufacturing -> fulfillment -> go-to-market
+  -> product in a happy consumer's hands -> field telemetry -> v2 feedback
+  -> back to user need and requirements
+```
+
+A patent draft, a render, a CAD collision pass, or a roadmap can sit on this path. None of them is the product in a happy consumer's hands.
+
+## Stage 0: Problem Gestalt, User Value, Market and Human-Impact Framing
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `idea` | Idea | lifecycle | A proposed product, feature, or process, before the need and the success test are separated from the proposed solution. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `user_need` | User need and job to be done | concept | The outcome a real user is trying to get, stated apart from any particular mechanism. | `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `human_impact` | Human-impact framing | concept | How the idea could help people, and whether pursuing it is worth the effort. Standing rule: explore realistic benefit to humanity before committing. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `market_context` | Market and alternatives | concept | Existing products, substitutes, and the gap the new product must beat on the user's actual outcome. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `gestalt` | Problem gestalt | gate | A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `success_metric` | Measurable success metric | artifact | A pass/fail number or observable outcome named before design and before any test. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `stated_vs_root` | Stated solution versus root need | concept | The proposed embodiment is a hypothesis. The root need may be met by a simpler embodiment. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `fm_wrong_problem` | Solving the stated solution instead of the need | failure_mode | Effort goes into an embodiment the user did not need. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+
+## Stage 1: First-Principles Physics, Requirements and System Architecture
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `requirements` | Requirements | artifact | Must and want requirements, each with a reason, a metric, and a label of measured, assumed, or placeholder. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `hardware/01-first-principles-physics-and-bounds.md` | — |
+| `physics_floor` | Physics and logic floor | gate | Order-of-magnitude bounds that kill impossible specs before CAD: energy, force, heat, time, bandwidth, cost. | `hardware/01-first-principles-physics-and-bounds.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `system_architecture` | System architecture | artifact | The simplest partition of functions, interfaces, and energy or information flows that can meet the metric. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `interfaces` | Interfaces and datums | concept | Named boundaries between subsystems and to the host, user, power, and environment. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `nomenclature` | Project language and reference frames | artifact | One name per part, standard direction words, and a versioned labeled reference design. | `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `safety_floor` | Safety floor | gate | Hazards that must be impossible or independently cut off: burn, pinch, shock, runaway heat, data loss, unsafe motion. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `cost_target` | Cost and simplicity target | concept | Target cost, part count, and customer effort. Delete before optimizing. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `reference_design` | Versioned reference design | artifact | The labeled baseline everyone checks against, with a change list. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `fm_impossible_spec` | Spec that violates a physics floor | failure_mode | A requirement that energy, heat, strength, time, or cost cannot meet. | `hardware/01-first-principles-physics-and-bounds.md` | — |
+
+## Stage 2: Core Engineering Disciplines and Sub-Disciplines
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `mechanical` | Mechanical and structural engineering | discipline | Shape, constraint, motion, strength, and fit. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `kinematics` | Kinematics and motion | subdiscipline | Degrees of freedom, ranges, speeds, and clearances through the motion. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification), [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `mechanisms` | Mechanisms | subdiscipline | Linkages, flexures, cams, and transmissions that turn an input into the needed motion. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `exact_constraint` | Exact constraint | subdiscipline | Each degree of freedom constrained once. Over-constraint binds; under-constraint rattles. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `gdt` | GD&T and datums | subdiscipline | Geometric tolerances tied to datums that match how the part is located in use. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc), [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `tolerances` | Tolerances and stack-up | subdiscipline | Worst-case and RSS stacks, including thermal growth, against the real host. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `vibrations` | Vibrations | subdiscipline | Natural frequencies, excitation, and resonance that loosen, blur, or fatigue a product. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation), [4-mesh-and-fea-gmsh--calculix](tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix) |
+| `fatigue` | Fatigue and durability | subdiscipline | Cyclic stress, stress concentrations, and life under repeated use. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | [4-mesh-and-fea-gmsh--calculix](tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix), [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `acoustics` | Acoustics and noise | subdiscipline | Airborne and structure-borne noise, rattle, and tonal annoyance. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `stiffness` | Stiffness and load path | subdiscipline | Deflection under load, closed sections, and a continuous path to the host or ground. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `hardware/01-first-principles-physics-and-bounds.md` | [4-mesh-and-fea-gmsh--calculix](tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix), [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `materials` | Materials, thermal, fluid, and surface engineering | discipline | What the part is made of, how heat and fluids move, and how surfaces touch. | `hardware/03-materials-thermal-and-contact-physics.md` | — |
+| `polymers` | Polymers | subdiscipline | Creep, heat deflection, anisotropy of printed parts, and melt behavior. | `hardware/03-materials-thermal-and-contact-physics.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `metals` | Metals | subdiscipline | Strength, stiffness, conductivity, corrosion, and joining. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `coatings` | Coatings and surface finish | subdiscipline | Non-stick, wear, and corrosion coatings, and the finish the user sees and touches. | `hardware/03-materials-thermal-and-contact-physics.md` | — |
+| `heat_transfer` | Heat transfer | subdiscipline | Conduction, convection, radiation, thermal resistance, and temperature uniformity. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/01-first-principles-physics-and-bounds.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc), [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
+| `rheology` | Rheology and melt flow | subdiscipline | How a soft or molten material flows, relaxes, and sets under shear and pressure. | `hardware/03-materials-thermal-and-contact-physics.md` | [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
+| `fluids` | Fluid mechanics | subdiscipline | Pressure drop, flow rate, sealing, and cooling flow. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/01-first-principles-physics-and-bounds.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc), [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
+| `corrosion` | Corrosion and environmental degradation | subdiscipline | Galvanic couples, humidity, UV, chemicals, and aging. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `tribology` | Tribology, friction, and wear | subdiscipline | Friction, sticking, lubrication, abrasion, and release. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `electrical` | Electrical, power, and RF/EMC engineering | discipline | Power delivery, signals, sensing, actuation drive, and electromagnetic compatibility. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `power_electronics` | Power electronics and power budget | subdiscipline | Supplies, conversion, current limits, wiring, and connectors. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `analog_digital` | Analog and digital circuits | subdiscipline | Signal conditioning, logic levels, timing, and noise margins. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `sensors` | Sensors | subdiscipline | What is measured, accuracy, drift, placement, and failure detection. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `actuators` | Actuators | subdiscipline | Motors, heaters, solenoids, and the force, torque, speed, and heat they can deliver. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `electrical_safety` | Electrical and thermal safety | subdiscipline | Insulation, fusing, independent thermal cutoffs, and safe failure. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `emi_esd` | EMI, EMC, and ESD | subdiscipline | Emissions, immunity, grounding, shielding, and electrostatic discharge. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `embedded` | Embedded, controls, and robotics | discipline | Real-time behavior that senses, decides, and acts on hardware. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `firmware` | Real-time firmware | subdiscipline | Timing, interrupts, startup, and bounded behavior on the controller. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `pid_mpc` | Feedback control: PID and MPC | subdiscipline | Closed-loop control used only where passive design cannot hold the metric. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
+| `state_machines` | State machines | subdiscipline | Explicit modes, transitions, and illegal-state handling. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `watchdogs` | Watchdogs and fault handling | subdiscipline | Independent detection of hangs, sensor loss, and runaway outputs, with a safe state. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `hil` | Hardware-in-the-loop | subdiscipline | Controller tested against real or emulated hardware I/O before the product is trusted. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement), [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `robotics` | Robotics | subdiscipline | Coordinated sensing, planning, and actuation on a moving machine. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `software` | Software, systems, and AI engineering | discipline | Applications, services, data, and AI components of a product. | `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/04-ai-agent-engineering-workflows.md` | — |
+| `sw_architecture` | Software architecture | subdiscipline | Minimum viable structure, module boundaries, and the shared core versus each product wedge. | `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `apis` | APIs and data contracts | subdiscipline | Stable interfaces, schemas, versioning, and error behavior. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `platforms` | Mobile, desktop, and cloud | subdiscipline | Platform shipping constraints: install, permissions, offline behavior, updates. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `formal_verification` | Formal and property verification | subdiscipline | Invariants, property tests, and formal checks for critical logic. | `systems-and-ai/02-simulation-and-deterministic-verification.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `security` | Security and privacy | subdiscipline | Least privilege, secrets handling, update integrity, and protection of user data. | `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `ai_components` | AI components | subdiscipline | Models and agents inside the product, with deterministic checks around their outputs. | `systems-and-ai/04-ai-agent-engineering-workflows.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | — |
+| `optical` | Optical and photonics | discipline | Imaging, illumination, lenses, alignment, and measurement by light. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `biomedical` | Biomedical and human-factors engineering | discipline | Contact with the body, clinical claims, biocompatibility, and safe use by people. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `chemical_process` | Chemical and process engineering | discipline | Reactions, mixing, separations, process safety, and scale-up. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/01-first-principles-physics-and-bounds.md` | — |
+| `industrial_design` | Industrial design, ergonomics, UX, and packaging | discipline | How the product is understood, held, installed, serviced, and unboxed. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `ergonomics` | Ergonomics and human factors | subdiscipline | Reach, force, posture, visibility, and error-proof use. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `ux` | User experience and usability | subdiscipline | The customer's path from first touch to the outcome, including setup. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `packaging` | Packaging and unboxing | subdiscipline | Protection in shipping and a first experience that does not require a manual to start. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `serviceability` | Serviceability | subdiscipline | Access, fasteners, replacement, and repair without destroying the product. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `fm_floating` | Floating or colliding parts | failure_mode | No load path, no host attachment, or interference through the motion. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `fm_overconstraint` | Over-constraint or tolerance bind | failure_mode | Parts bind, rattle, or miss the host because constraints or stacks were not designed. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `fm_thermal_runaway` | Thermal runaway or burn | failure_mode | A heater or power stage exceeds safe temperature because control or the independent cutoff failed. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `fm_stick_wear` | Sticking, wear, or release damage | failure_mode | Contact physics ruins the surface, jams motion, or wears the tool. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `fm_emi` | EMI, ESD, or power integrity failure | failure_mode | Noise, discharge, or wiring drops reset or damage electronics. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `fm_control_fault` | Unsafe or unstable control | failure_mode | A control loop, state machine, or missing watchdog leaves the product in a bad state. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+
+## Stage 3: Verification, Simulation and Physical Prototyping
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `math_bounds` | Math bounds and unit-checked calculation | verification | engcalc and scripted models that bound the design before geometry is trusted. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc), [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
+| `cad_brep` | CAD B-rep verification | verification | Scripted solid checks: validity, volume, envelope, interference, assemblability. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification), [5-visual-render-inspection](tools/TOOL-PLAYBOOKS.md#5-visual-render-inspection) |
+| `fea` | FEA | verification | Structural or thermal finite-element analysis of a meshed solid. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [4-mesh-and-fea-gmsh--calculix](tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix) |
+| `cfd` | CFD | verification | Flow and conjugate heat-transfer simulation. No CFD solver is installed on the shared box. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/03-materials-thermal-and-contact-physics.md` | — |
+| `spice` | SPICE circuit simulation | verification | Circuit simulation. ngspice is not installed on the shared box. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `benchtop_test` | Cheap benchtop physical test | gate | A physical test, preferably under a small budget, of the number-one physics risk against the success metric. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `evt` | EVT engineering validation | verification | Engineering builds that prove the design intent on real parts. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `dvt` | DVT design validation | verification | Design-intent builds that prove requirements, reliability, and compliance readiness. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `pvt` | PVT production validation | verification | Production-process builds that prove the factory can make the validated design. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `proof_of_reality` | Proof-of-reality gate | gate | A functional result is a physical or end-to-end test against the success metric. Renders, CAD audits, patent drafts, and roadmaps do not pass this gate. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | — |
+| `deterministic_verification` | Deterministic verification | concept | A frozen check another run can repeat: script, solver, test suite, or measurement. A model does not grade its own design. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification), [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `fm_self_grade` | Self-graded or unverified claim | failure_mode | A design is called working because its author, a render, or an unchecked simulation said so. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | — |
+| `fm_doc_substitute` | Documents substituted for a physical test | failure_mode | CAD, patent drafts, simulations, or roadmaps are treated as a functional product. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+
+## Stage 4: IP/Patents and Regulatory/Safety Compliance
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `prior_art` | Prior art and freedom to operate | concept | What already exists, and whether the product can be made and sold without infringing. Generic searches only. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `provisional` | Provisional patent filing | artifact | A dated disclosure. It does not prove the product works. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `utility_filing` | Utility patent filing | artifact | A non-provisional filing. Filing and payment need the owner's approval. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `ul` | UL and product-safety listing | compliance | Safety listing where the product class requires it. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `fcc` | FCC and radio compliance | compliance | Emissions and radio authorization for electronic and wireless products. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `ce` | CE marking | compliance | EU conformity, including applicable directives for safety, EMC, and substances. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `fda` | FDA and medical claims | compliance | Applies when the product is a medical device or makes a clinical claim. | `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `cpsc` | CPSC and consumer product safety | compliance | Consumer-product hazards, including products used by children. | `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `rohs` | RoHS and restricted substances | compliance | Material restrictions that constrain coatings, solders, and purchased parts. | `hardware/03-materials-thermal-and-contact-physics.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `regulatory` | Regulatory and safety compliance | discipline | The set of rules that must be designed in before production, not inspected in afterward. | `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `fm_compliance_late` | Compliance discovered after design freeze | failure_mode | A safety, radio, substance, or medical rule forces a redesign late. | `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+
+## Stage 5: DFM, DFA, Supply Chain, Costing and Quality Assurance
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `dfm` | Design for manufacturing | discipline | Geometry and process choices the chosen factory can hold at the target cost. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `dfa` | Design for assembly | discipline | Part count, insertion direction, fasteners, and poka-yoke. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `supply_chain` | Supply chain | concept | Sources, lead times, and continuity of purchased parts and materials. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `costing` | Costing and COGS | concept | Unit cost from BOM, process, yield, labor, packaging, and scrap. | `hardware/05-dfm-prototyping-and-path-to-production.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
+| `bom` | Bill of materials | artifact | Every part, material, and purchased item, with source and cost. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `tooling` | Tooling | concept | Molds, dies, fixtures, and the volume at which custom tooling pays back. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `dual_sourcing` | Dual sourcing | concept | A second qualified source for parts whose loss would stop shipment. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `incoming_qc` | Incoming quality control | concept | Checks on received parts against the drawing before they enter assembly. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
+| `eol_test` | End-of-line test fixtures | concept | A production test that catches functional defects before the unit ships. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `quality` | Quality assurance | discipline | The system that keeps shipped units inside the success metric. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
+| `fm_unmakeable` | Design that cannot be made or assembled at cost | failure_mode | Tooling, tolerances, or assembly steps the process cannot hold. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+
+## Stage 6: Manufacturing, Fulfillment, Go-To-Market, Field Telemetry and Customer Delight
+
+| ID | Name | Kind | What it is | Chapters | Playbooks |
+|---|---|---|---|---|---|
+| `manufacturing` | Manufacturing | lifecycle | Making units with the validated process, tooling, and quality checks. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `fulfillment` | Fulfillment | lifecycle | Packing and delivering the unit so it arrives usable. | `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `gtm` | Go-to-market | lifecycle | How the product reaches the customer, including setup instructions and support. | `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
+| `field_telemetry` | Field telemetry and returns | concept | What units do in real use: failures, returns, support contacts, measured performance. | `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `customer_delight` | Product in a happy consumer's hands | lifecycle | The end of the lifecycle: the customer gets the promised outcome with little effort, and is glad to have it. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `v2_feedback` | v2 feedback loop | lifecycle | Field evidence returned to the need, the requirements, and the next design. | `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `fm_field_escape` | Defect escapes to the customer | failure_mode | A unit reaches the customer and fails the promised outcome. | `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+
+## Edges by relation
+
+Read an edge as `from` —relation→ `to`.
+
+### `constrains`
+
+| From | To | Note |
+|---|---|---|
+| `user_need` | `requirements` | Requirements must serve the need, not the first embodiment. |
+| `success_metric` | `requirements` | Each must-requirement needs a measurable criterion tied to success. |
+| `physics_floor` | `requirements` | A requirement outside the physics floor is not a requirement; it is an impossibility. |
+| `physics_floor` | `system_architecture` | Architecture cannot assume power, heat, force, or time the floor forbids. |
+| `safety_floor` | `system_architecture` | Safety limits are architecture constraints, not later patches. |
+| `safety_floor` | `electrical_safety` | The safety floor sets cutoff and insulation requirements. |
+| `safety_floor` | `watchdogs` | The safety floor requires a safe state on fault. |
+| `cost_target` | `dfm` | Process and part choices must land inside the cost target. |
+| `cost_target` | `bom` | BOM cost is constrained by the target. |
+| `nomenclature` | `reference_design` | The reference design uses the project's one set of names and frames. |
+| `nomenclature` | `cad_brep` | CAD checks use the same names and axes as the reference design. |
+| `interfaces` | `tolerances` | Interface datums define which dimensions enter the stack. |
+| `interfaces` | `apis` | System interfaces become software contracts. |
+| `exact_constraint` | `mechanisms` | A mechanism must constrain each degree of freedom once. |
+| `gdt` | `tolerances` | GD&T defines the allowable variation the stack must absorb. |
+| `tolerances` | `dfa` | Assembly must still go together at worst-case stack. |
+| `tolerances` | `incoming_qc` | Incoming checks measure the dimensions the stack depends on. |
+| `stiffness` | `kinematics` | Deflection changes the motion the kinematics assumed. |
+| `heat_transfer` | `coatings` | Coating choice is limited by operating temperature and adhesion. |
+| `heat_transfer` | `polymers` | Polymer use is limited by heat deflection and creep. |
+| `heat_transfer` | `electrical_safety` | Heater power and cutoff design follow the thermal path. |
+| `rheology` | `tribology` | Melt or soft-material flow changes friction, sticking, and release. |
+| `tribology` | `coatings` | Friction and wear set the coating requirement. |
+| `power_electronics` | `actuators` | Available power and current limit actuator choice. |
+| `sensors` | `pid_mpc` | Control quality cannot exceed what the sensor can observe. |
+| `actuators` | `kinematics` | Actuator force, speed, and stroke limit the motion. |
+| `emi_esd` | `sensors` | Noise and discharge constrain sensor accuracy and survival. |
+| `watchdogs` | `firmware` | Firmware must reach a safe state when the watchdog fires. |
+| `state_machines` | `firmware` | Firmware behavior is constrained to legal states and transitions. |
+| `security` | `platforms` | Platform shipping includes secret handling, updates, and data protection. |
+| `ergonomics` | `industrial_design` | Human reach, force, and error limits constrain form. |
+| `ux` | `industrial_design` | The use sequence constrains controls, labels, and setup. |
+| `serviceability` | `dfa` | Assembly choices must leave a service path. |
+| `regulatory` | `materials` | Substance and safety rules constrain materials and coatings. |
+| `rohs` | `bom` | Restricted substances constrain purchased parts and finishes. |
+| `fcc` | `emi_esd` | Radio and emissions limits constrain EMC design. |
+| `fda` | `biomedical` | A medical claim constrains evidence, labeling, and design controls. |
+| `cpsc` | `industrial_design` | Consumer hazards constrain edges, small parts, heat, and warnings. |
+| `ul` | `electrical_safety` | Listing requirements constrain insulation, spacing, and cutoffs. |
+| `tooling` | `dfm` | The chosen process and tooling constrain features, draft, and tolerances. |
+| `dfm` | `mechanical` | Manufacturable geometry constrains mechanical features. |
+| `packaging` | `fulfillment` | Packaging must protect the product through shipment. |
+| `success_metric` | `customer_delight` | Delight is judged by the promised outcome, not by feature count. |
+| `optical` | `sensors` | Optical measurement constrains sensor choice, alignment, and calibration. |
+| `biomedical` | `safety_floor` | Body contact and clinical use raise the safety floor. |
+| `chemical_process` | `safety_floor` | Process hazards raise the safety floor. |
+| `vibrations` | `fatigue` | Vibration loads drive fatigue. |
+| `vibrations` | `acoustics` | Structural vibration drives audible noise. |
+| `corrosion` | `metals` | Corrosion limits metal choice and protection. |
+| `fluids` | `heat_transfer` | Fluid flow constrains convective cooling. |
+| `analog_digital` | `sensors` | Analog and digital front ends constrain sensor readout. |
+| `robotics` | `kinematics` | Robotics constrains coordinated motion. |
+| `sw_architecture` | `apis` | Architecture constrains API boundaries. |
+| `ai_components` | `deterministic_verification` | AI outputs are constrained by deterministic checks around them. |
+| `ce` | `emi_esd` | CE EMC requirements constrain emissions and immunity design. |
+
+### `requires`
+
+| From | To | Note |
+|---|---|---|
+| `gestalt` | `stated_vs_root` | A gestalt is incomplete until the stated solution is separated from the root need. |
+| `requirements` | `success_metric` | Requirements without a success metric cannot be verified. |
+| `system_architecture` | `nomenclature` | Architecture handoff requires one project language. |
+| `system_architecture` | `interfaces` | An architecture is not usable downstream until interfaces are named. |
+| `mechanical` | `exact_constraint` | A mechanism design requires an explicit constraint count. |
+| `mechanical` | `tolerances` | A fit to a real host requires a tolerance stack. |
+| `mechanisms` | `kinematics` | A mechanism requires a defined motion and clearance through that motion. |
+| `actuators` | `power_electronics` | An actuator requires a power path that can drive it safely. |
+| `pid_mpc` | `sensors` | Closed-loop control requires a sensor that observes the controlled quantity. |
+| `firmware` | `state_machines` | Real-time firmware requires explicit states for modes and faults. |
+| `hil` | `firmware` | Hardware-in-the-loop requires firmware that can run on the target or its emulator. |
+| `software` | `deterministic_verification` | A software result requires a repeatable check. |
+| `cad_brep` | `reference_design` | B-rep checks require a labeled baseline to compare against. |
+| `benchtop_test` | `success_metric` | A bench test requires the pass/fail metric named first. |
+| `proof_of_reality` | `benchtop_test` | For hardware, the reality gate requires a physical test. Software requires an end-to-end run. |
+| `proof_of_reality` | `deterministic_verification` | The reality gate requires recorded deterministic evidence, not an impression. |
+| `evt` | `proof_of_reality` | EVT claims require the reality gate, not a render. |
+| `dvt` | `regulatory` | Design validation requires the applicable compliance criteria to be known. |
+| `pvt` | `eol_test` | Production validation requires an end-of-line test that can catch functional defects. |
+| `manufacturing` | `quality` | Manufacturing release requires a quality system. |
+| `manufacturing` | `incoming_qc` | Production requires incoming checks on critical parts. |
+| `supply_chain` | `dual_sourcing` | A part that can stop shipment requires a second source or an accepted risk. |
+| `utility_filing` | `prior_art` | A filing decision requires prior-art research. |
+| `customer_delight` | `ux` | A happy customer requires a usable path to the outcome. |
+| `v2_feedback` | `field_telemetry` | A v2 change requires field evidence, not only internal opinion. |
+| `fea` | `cad_brep` | FEA requires a valid solid and known loads and materials. |
+| `industrial_design` | `ergonomics` | Industrial design requires human-factors limits. |
+| `mechanical` | `vibrations` | Vibration is part of mechanical and structural design. |
+| `mechanical` | `fatigue` | Fatigue is part of mechanical and structural design. |
+| `mechanical` | `acoustics` | Noise and rattle are part of mechanical design. |
+| `materials` | `metals` | Metals are a materials sub-discipline. |
+| `materials` | `fluids` | Fluid behavior is part of materials, thermal, and fluid engineering. |
+| `materials` | `corrosion` | Corrosion is part of materials and environmental design. |
+| `materials` | `polymers` | Polymers are a materials sub-discipline. |
+| `electrical` | `analog_digital` | Analog and digital circuits are part of electrical design. |
+| `embedded` | `robotics` | Robotics combines embedded control with mechanisms. |
+| `software` | `sw_architecture` | Software architecture is part of software and systems engineering. |
+| `software` | `ai_components` | AI components are part of software and systems engineering. |
+| `regulatory` | `ce` | CE marking is part of regulatory compliance where the market requires it. |
+
+### `verifies`
+
+| From | To | Note |
+|---|---|---|
+| `math_bounds` | `physics_floor` | Unit-checked bounds verify whether the floor is met. |
+| `math_bounds` | `requirements` | Bounds verify that requirements are physically possible. |
+| `cad_brep` | `mechanical` | B-rep checks verify validity, envelope, interference, and assemblability. |
+| `cad_brep` | `interfaces` | B-rep checks verify clearance at named interfaces. |
+| `cad_brep` | `dfa` | Move-and-subtract checks verify straight-line assemblability. |
+| `fea` | `stiffness` | FEA verifies deflection and stress against the stiffness and strength claim. |
+| `fea` | `fatigue` | FEA stress ranges support a fatigue claim, which still needs test evidence for life. |
+| `fea` | `heat_transfer` | Thermal FEA verifies temperature distribution when a solver is set up for it. |
+| `deterministic_verification` | `software` | Repeatable tests verify software behavior. |
+| `deterministic_verification` | `firmware` | Repeatable tests verify firmware behavior. |
+| `formal_verification` | `state_machines` | Property or formal checks verify that illegal states are unreachable. |
+| `hil` | `embedded` | Hardware-in-the-loop verifies embedded behavior on real I/O. |
+| `benchtop_test` | `tribology` | A physical contact test verifies friction, sticking, and release. |
+| `benchtop_test` | `heat_transfer` | Measured temperatures verify the thermal model. |
+| `benchtop_test` | `tolerances` | Measured host and part dimensions verify the stack. |
+| `benchtop_test` | `success_metric` | A physical test against the metric verifies the product claim. |
+| `proof_of_reality` | `success_metric` | The reality gate verifies that the success metric was actually met. |
+| `evt` | `system_architecture` | EVT verifies that the architecture works on real parts. |
+| `dvt` | `requirements` | DVT verifies the requirements on design-intent builds. |
+| `pvt` | `dfm` | PVT verifies that the manufacturing process makes the validated design. |
+| `eol_test` | `quality` | End-of-line results verify that shipped units meet the functional checks. |
+| `incoming_qc` | `tolerances` | Incoming measurements verify supplier dimensions against the stack. |
+| `field_telemetry` | `customer_delight` | Field results verify whether customers actually got the outcome. |
+| `field_telemetry` | `quality` | Returns and failures verify whether quality escaped. |
+| `cfd` | `fluids` | CFD verifies a flow or cooling claim when a solver is available. It is not installed on this box. |
+| `spice` | `analog_digital` | SPICE verifies circuit behavior when a simulator is available. ngspice is not installed on this box. |
+
+### `trades_off_against`
+
+| From | To | Note |
+|---|---|---|
+| `cost_target` | `tolerances` | Tighter tolerances usually cost more. |
+| `cost_target` | `materials` | Higher-performance materials usually cost more. |
+| `stiffness` | `cost_target` | More stiffness often adds mass, material, or process cost. |
+| `mechanisms` | `exact_constraint` | Added adjustment or compliance can trade against exact location. |
+| `pid_mpc` | `mechanisms` | Active control trades against a passive mechanism that may hold the metric with fewer failures. |
+| `heat_transfer` | `power_electronics` | Faster heating or cooling trades against power, mass, and safety margin. |
+| `coatings` | `cost_target` | Specialty coatings trade performance against cost and process complexity. |
+| `serviceability` | `dfa` | Easy service can add fasteners or parts that assembly would rather delete. |
+| `security` | `ux` | Stronger security can add steps the customer must perform. |
+| `tooling` | `cost_target` | Custom tooling lowers unit cost only after volume pays back the tool. |
+| `dual_sourcing` | `cost_target` | A second source costs qualification effort and sometimes unit price. |
+| `packaging` | `cost_target` | Protective packaging and unboxing quality add cost. |
+| `regulatory` | `system_architecture` | Compliance constraints can force architecture changes and cost. |
+| `acoustics` | `stiffness` | Noise treatments can trade against stiffness, mass, or cooling. |
+| `industrial_design` | `dfm` | Appearance features can fight draft, parting lines, and cost. |
+
+### `hands_off_to`
+
+| From | To | Note |
+|---|---|---|
+| `idea` | `user_need` | Separate the proposed solution from the need. |
+| `user_need` | `human_impact` | Ask whether meeting the need helps people. |
+| `human_impact` | `gestalt` | Carry the human outcome into the gestalt. |
+| `market_context` | `gestalt` | Alternatives bound what 'better' means. |
+| `gestalt` | `success_metric` | The gestalt becomes a measurable success test. |
+| `success_metric` | `requirements` | Requirements inherit the success metric. |
+| `requirements` | `physics_floor` | Every hard requirement is checked against a floor. |
+| `physics_floor` | `system_architecture` | Only architectures inside the floors proceed. |
+| `system_architecture` | `interfaces` | Architecture names the interfaces. |
+| `interfaces` | `mechanical` | Mechanical design receives geometry and datum interfaces. |
+| `interfaces` | `materials` | Material and thermal design receives contact and temperature interfaces. |
+| `interfaces` | `electrical` | Electrical design receives power, signal, and safety interfaces. |
+| `interfaces` | `embedded` | Controls receive sensor, actuator, and timing interfaces. |
+| `interfaces` | `software` | Software receives data, platform, and user-flow interfaces. |
+| `interfaces` | `industrial_design` | Industrial design receives the user-facing envelope and use sequence. |
+| `mechanical` | `math_bounds` | Mechanical claims go to unit-checked bounds. |
+| `materials` | `math_bounds` | Thermal and material claims go to unit-checked bounds. |
+| `electrical` | `deterministic_verification` | Electrical claims go to deterministic checks. |
+| `embedded` | `deterministic_verification` | Firmware claims go to deterministic checks. |
+| `software` | `deterministic_verification` | Software claims go to deterministic checks. |
+| `math_bounds` | `cad_brep` | Verified parameters are fed into CAD. |
+| `cad_brep` | `fea` | A checked solid may be meshed for FEA. |
+| `cad_brep` | `benchtop_test` | A checked model still needs a physical test of the top risk. |
+| `fea` | `benchtop_test` | FEA narrows the physical test; it does not replace it. |
+| `benchtop_test` | `proof_of_reality` | The bench result is the evidence the reality gate reads. |
+| `proof_of_reality` | `evt` | Only a passed reality gate justifies calling the next build an engineering validation. |
+| `evt` | `dvt` | EVT hands a design that works to design validation. |
+| `dvt` | `pvt` | DVT hands a validated design to production validation. |
+| `proof_of_reality` | `prior_art` | IP work runs beside engineering and does not replace the reality gate. |
+| `prior_art` | `provisional` | Prior-art findings inform what a provisional discloses. |
+| `provisional` | `utility_filing` | A provisional may be followed by a utility filing, with approval. |
+| `regulatory` | `dvt` | Compliance criteria are part of design validation. |
+| `pvt` | `dfm` | Production validation confirms the manufacturing design. |
+| `dvt` | `dfm` | A validated design is released to manufacturing design. |
+| `dfm` | `dfa` | Manufacturing design and assembly design proceed together. |
+| `dfa` | `bom` | Assembly choices fix the BOM. |
+| `bom` | `costing` | The BOM is the basis of unit cost. |
+| `bom` | `supply_chain` | The BOM names what must be sourced. |
+| `supply_chain` | `manufacturing` | Sourced parts and a qualified process enter manufacturing. |
+| `quality` | `manufacturing` | Quality checks travel with the process. |
+| `manufacturing` | `fulfillment` | Finished units are packed and shipped. |
+| `fulfillment` | `gtm` | Delivered units reach the customer through the go-to-market path. |
+| `gtm` | `customer_delight` | The customer receives and uses the product. |
+| `customer_delight` | `field_telemetry` | Use, delight, and complaints become field evidence. |
+| `field_telemetry` | `v2_feedback` | Field evidence is turned into the next change. |
+| `v2_feedback` | `user_need` | v2 returns to the need, not only to the last embodiment. |
+| `v2_feedback` | `requirements` | Confirmed field gaps become requirement changes. |
+| `cfd` | `benchtop_test` | A CFD result still hands off to a physical check of the flow or thermal claim. |
+| `spice` | `benchtop_test` | A SPICE result still hands off to a measured circuit check. |
+
+### `fails_via`
+
+| From | To | Note |
+|---|---|---|
+| `idea` | `fm_wrong_problem` | An idea fails when the team builds the stated solution and misses the need. |
+| `gestalt` | `fm_wrong_problem` | A weak gestalt carries the wrong problem into requirements. |
+| `requirements` | `fm_impossible_spec` | Requirements fail when they demand what the physics floor forbids. |
+| `mechanical` | `fm_floating` | Mechanical design fails when parts float, collide, or have no load path. |
+| `mechanical` | `fm_overconstraint` | Mechanical design fails when fits bind or rattle. |
+| `tolerances` | `fm_overconstraint` | A stack fails when worst-case variation closes a clearance. |
+| `tribology` | `fm_stick_wear` | Contact design fails by sticking, smearing, wear, or bad release. |
+| `heat_transfer` | `fm_thermal_runaway` | Thermal design fails when temperature is not limited independently of software. |
+| `electrical` | `fm_emi` | Electrical design fails through noise, discharge, connectors, or power drops. |
+| `electrical_safety` | `fm_thermal_runaway` | Safety design fails when the independent cutoff is missing or untested. |
+| `embedded` | `fm_control_fault` | Embedded design fails through unstable control, illegal states, or hangs. |
+| `firmware` | `fm_control_fault` | Firmware fails when faults are not driven to a safe state. |
+| `software` | `fm_self_grade` | Software fails when passing is declared without a repeatable check. |
+| `cad_brep` | `fm_doc_substitute` | A passed CAD check fails as evidence if it is treated as a physical result. |
+| `proof_of_reality` | `fm_doc_substitute` | The reality gate fails when documents are accepted in place of a test. |
+| `proof_of_reality` | `fm_self_grade` | The reality gate fails when the designer grades the design. |
+| `regulatory` | `fm_compliance_late` | Compliance fails when it is checked only after the design is frozen. |
+| `dfm` | `fm_unmakeable` | Manufacturing design fails when the process cannot hold the geometry or cost. |
+| `dfa` | `fm_unmakeable` | Assembly design fails when the product cannot be assembled or serviced as drawn. |
+| `quality` | `fm_field_escape` | Quality fails when a defective unit reaches the customer. |
+| `customer_delight` | `fm_field_escape` | The customer outcome fails when the delivered unit misses the promised result. |
+| `manufacturing` | `fm_field_escape` | Manufacturing fails when process drift ships a bad unit. |
+
+## How to query `ontology.json`
+
+```bash
+python3 -m json.tool ./ontology.json > /dev/null && echo JSON_OK
+
+# Edges that constrain mechanical design, or that mechanical design constrains
+jq -r '.edges[] | select(.rel=="constrains") | select(.from=="mechanical" or .to=="mechanical") | [.from,.rel,.to,.note] | @tsv' ./ontology.json
+
+# Failure modes of the proof-of-reality gate
+jq -r '.edges[] | select(.rel=="fails_via") | [.from,.to,.note] | @tsv' ./ontology.json
+
+# Chapters and playbooks for one node
+jq '.nodes[] | select(.id=="benchtop_test") | {chapters, playbooks}' ./ontology.json
+```
+
+## Specialist use
+
+A specialist owns one discipline node deeply, then reads:
+
+1. `constrains` edges into and out of that node.
+2. `trades_off_against` edges that touch it.
+3. `fails_via` edges from it.
+4. `requires` and `verifies` edges that say what evidence the discipline owes.
+
+The review triggers and the cross-discipline red-team pattern are in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). Tool commands are in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md).
+
+## Maintenance
+
+- Add a node only when a real concept is missing. Give it a stage, chapters, and at least one edge.
+- Keep `ONTOLOGY.md` and `ontology.json` in agreement. The JSON is the source for counts.
+- Do not copy confidential invention detail into this graph.

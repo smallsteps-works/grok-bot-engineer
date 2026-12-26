@@ -1,0 +1,2705 @@
+{
+  "schema_version": "1.0",
+  "title": "Engineering taxonomy and ontology: idea to product in a happy consumer's hands",
+  "updated": "2026-12-26",
+  "authority": "If this ontology disagrees with an active skill or with the project owner's own terms, the skill and the owner's terms win until they accept a change.",
+  "relation_types": {
+    "constrains": "A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A.",
+    "requires": "A requires B: A cannot be completed, trusted, or released without B.",
+    "verifies": "A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim.",
+    "trades_off_against": "A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified.",
+    "hands_off_to": "A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them.",
+    "fails_via": "A fails_via B: A fails in design, build, or use through failure mode B."
+  },
+  "stages": [
+    {
+      "id": 0,
+      "name": "Problem Gestalt, User Value, Market and Human-Impact Framing",
+      "short": "idea"
+    },
+    {
+      "id": 1,
+      "name": "First-Principles Physics, Requirements and System Architecture",
+      "short": "requirements"
+    },
+    {
+      "id": 2,
+      "name": "Core Engineering Disciplines and Sub-Disciplines",
+      "short": "design"
+    },
+    {
+      "id": 3,
+      "name": "Verification, Simulation and Physical Prototyping",
+      "short": "verification"
+    },
+    {
+      "id": 4,
+      "name": "IP/Patents and Regulatory/Safety Compliance",
+      "short": "ip-regulatory"
+    },
+    {
+      "id": 5,
+      "name": "DFM, DFA, Supply Chain, Costing and Quality Assurance",
+      "short": "production-prep"
+    },
+    {
+      "id": 6,
+      "name": "Manufacturing, Fulfillment, Go-To-Market, Field Telemetry and Customer Delight",
+      "short": "happy-consumer"
+    }
+  ],
+  "counts": {
+    "nodes": 113,
+    "edges": 206,
+    "by_relation": {
+      "hands_off_to": 49,
+      "constrains": 55,
+      "requires": 39,
+      "verifies": 26,
+      "trades_off_against": 15,
+      "fails_via": 22
+    },
+    "by_stage": {
+      "0": 8,
+      "1": 9,
+      "2": 54,
+      "3": 13,
+      "4": 11,
+      "5": 11,
+      "6": 7
+    }
+  },
+  "nodes": [
+    {
+      "id": "idea",
+      "name": "Idea",
+      "stage": 0,
+      "kind": "lifecycle",
+      "summary": "A proposed product, feature, or process, before the need and the success test are separated from the proposed solution.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "user_need",
+      "name": "User need and job to be done",
+      "stage": 0,
+      "kind": "concept",
+      "summary": "The outcome a real user is trying to get, stated apart from any particular mechanism.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "human_impact",
+      "name": "Human-impact framing",
+      "stage": 0,
+      "kind": "concept",
+      "summary": "How the idea could help people, and whether pursuing it is worth the effort. Standing rule: explore realistic benefit to humanity before committing.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "market_context",
+      "name": "Market and alternatives",
+      "stage": 0,
+      "kind": "concept",
+      "summary": "Existing products, substitutes, and the gap the new product must beat on the user's actual outcome.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "gestalt",
+      "name": "Problem gestalt",
+      "stage": 0,
+      "kind": "gate",
+      "summary": "A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "success_metric",
+      "name": "Measurable success metric",
+      "stage": 0,
+      "kind": "artifact",
+      "summary": "A pass/fail number or observable outcome named before design and before any test.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "stated_vs_root",
+      "name": "Stated solution versus root need",
+      "stage": 0,
+      "kind": "concept",
+      "summary": "The proposed embodiment is a hypothesis. The root need may be met by a simpler embodiment.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "requirements",
+      "name": "Requirements",
+      "stage": 1,
+      "kind": "artifact",
+      "summary": "Must and want requirements, each with a reason, a metric, and a label of measured, assumed, or placeholder.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "physics_floor",
+      "name": "Physics and logic floor",
+      "stage": 1,
+      "kind": "gate",
+      "summary": "Order-of-magnitude bounds that kill impossible specs before CAD: energy, force, heat, time, bandwidth, cost.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "system_architecture",
+      "name": "System architecture",
+      "stage": 1,
+      "kind": "artifact",
+      "summary": "The simplest partition of functions, interfaces, and energy or information flows that can meet the metric.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md",
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "interfaces",
+      "name": "Interfaces and datums",
+      "stage": 1,
+      "kind": "concept",
+      "summary": "Named boundaries between subsystems and to the host, user, power, and environment.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "nomenclature",
+      "name": "Project language and reference frames",
+      "stage": 1,
+      "kind": "artifact",
+      "summary": "One name per part, standard direction words, and a versioned labeled reference design.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "safety_floor",
+      "name": "Safety floor",
+      "stage": 1,
+      "kind": "gate",
+      "summary": "Hazards that must be impossible or independently cut off: burn, pinch, shock, runaway heat, data loss, unsafe motion.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "cost_target",
+      "name": "Cost and simplicity target",
+      "stage": 1,
+      "kind": "concept",
+      "summary": "Target cost, part count, and customer effort. Delete before optimizing.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "reference_design",
+      "name": "Versioned reference design",
+      "stage": 1,
+      "kind": "artifact",
+      "summary": "The labeled baseline everyone checks against, with a change list.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "mechanical",
+      "name": "Mechanical and structural engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Shape, constraint, motion, strength, and fit.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "kinematics",
+      "name": "Kinematics and motion",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Degrees of freedom, ranges, speeds, and clearances through the motion.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification",
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "mechanisms",
+      "name": "Mechanisms",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Linkages, flexures, cams, and transmissions that turn an input into the needed motion.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "exact_constraint",
+      "name": "Exact constraint",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Each degree of freedom constrained once. Over-constraint binds; under-constraint rattles.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "gdt",
+      "name": "GD&T and datums",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Geometric tolerances tied to datums that match how the part is located in use.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc",
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "tolerances",
+      "name": "Tolerances and stack-up",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Worst-case and RSS stacks, including thermal growth, against the real host.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "vibrations",
+      "name": "Vibrations",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Natural frequencies, excitation, and resonance that loosen, blur, or fatigue a product.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation",
+        "tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix"
+      ]
+    },
+    {
+      "id": "fatigue",
+      "name": "Fatigue and durability",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Cyclic stress, stress concentrations, and life under repeated use.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix",
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "acoustics",
+      "name": "Acoustics and noise",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Airborne and structure-borne noise, rattle, and tonal annoyance.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "stiffness",
+      "name": "Stiffness and load path",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Deflection under load, closed sections, and a continuous path to the host or ground.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix",
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "materials",
+      "name": "Materials, thermal, fluid, and surface engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "What the part is made of, how heat and fluids move, and how surfaces touch.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "polymers",
+      "name": "Polymers",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Creep, heat deflection, anisotropy of printed parts, and melt behavior.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "metals",
+      "name": "Metals",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Strength, stiffness, conductivity, corrosion, and joining.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "coatings",
+      "name": "Coatings and surface finish",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Non-stick, wear, and corrosion coatings, and the finish the user sees and touches.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "heat_transfer",
+      "name": "Heat transfer",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Conduction, convection, radiation, thermal resistance, and temperature uniformity.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc",
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation"
+      ]
+    },
+    {
+      "id": "rheology",
+      "name": "Rheology and melt flow",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "How a soft or molten material flows, relaxes, and sets under shear and pressure.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation"
+      ]
+    },
+    {
+      "id": "fluids",
+      "name": "Fluid mechanics",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Pressure drop, flow rate, sealing, and cooling flow.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc",
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation"
+      ]
+    },
+    {
+      "id": "corrosion",
+      "name": "Corrosion and environmental degradation",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Galvanic couples, humidity, UV, chemicals, and aging.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "tribology",
+      "name": "Tribology, friction, and wear",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Friction, sticking, lubrication, abrasion, and release.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical, power, and RF/EMC engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Power delivery, signals, sensing, actuation drive, and electromagnetic compatibility.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "power_electronics",
+      "name": "Power electronics and power budget",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Supplies, conversion, current limits, wiring, and connectors.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "analog_digital",
+      "name": "Analog and digital circuits",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Signal conditioning, logic levels, timing, and noise margins.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "sensors",
+      "name": "Sensors",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "What is measured, accuracy, drift, placement, and failure detection.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "actuators",
+      "name": "Actuators",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Motors, heaters, solenoids, and the force, torque, speed, and heat they can deliver.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "electrical_safety",
+      "name": "Electrical and thermal safety",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Insulation, fusing, independent thermal cutoffs, and safe failure.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "emi_esd",
+      "name": "EMI, EMC, and ESD",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Emissions, immunity, grounding, shielding, and electrostatic discharge.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "embedded",
+      "name": "Embedded, controls, and robotics",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Real-time behavior that senses, decides, and acts on hardware.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "firmware",
+      "name": "Real-time firmware",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Timing, interrupts, startup, and bounded behavior on the controller.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "pid_mpc",
+      "name": "Feedback control: PID and MPC",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Closed-loop control used only where passive design cannot hold the metric.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation"
+      ]
+    },
+    {
+      "id": "state_machines",
+      "name": "State machines",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Explicit modes, transitions, and illegal-state handling.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "watchdogs",
+      "name": "Watchdogs and fault handling",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Independent detection of hangs, sensor loss, and runaway outputs, with a safe state.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "hil",
+      "name": "Hardware-in-the-loop",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Controller tested against real or emulated hardware I/O before the product is trusted.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement",
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "robotics",
+      "name": "Robotics",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Coordinated sensing, planning, and actuation on a moving machine.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "software",
+      "name": "Software, systems, and AI engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Applications, services, data, and AI components of a product.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "systems-and-ai/04-ai-agent-engineering-workflows.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "sw_architecture",
+      "name": "Software architecture",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Minimum viable structure, module boundaries, and the shared core versus each product wedge.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "apis",
+      "name": "APIs and data contracts",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Stable interfaces, schemas, versioning, and error behavior.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "platforms",
+      "name": "Mobile, desktop, and cloud",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Platform shipping constraints: install, permissions, offline behavior, updates.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "formal_verification",
+      "name": "Formal and property verification",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Invariants, property tests, and formal checks for critical logic.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security and privacy",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Least privilege, secrets handling, update integrity, and protection of user data.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "ai_components",
+      "name": "AI components",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Models and agents inside the product, with deterministic checks around their outputs.",
+      "chapters": [
+        "systems-and-ai/04-ai-agent-engineering-workflows.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "optical",
+      "name": "Optical and photonics",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Imaging, illumination, lenses, alignment, and measurement by light.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "biomedical",
+      "name": "Biomedical and human-factors engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Contact with the body, clinical claims, biocompatibility, and safe use by people.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "chemical_process",
+      "name": "Chemical and process engineering",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "Reactions, mixing, separations, process safety, and scale-up.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "industrial_design",
+      "name": "Industrial design, ergonomics, UX, and packaging",
+      "stage": 2,
+      "kind": "discipline",
+      "summary": "How the product is understood, held, installed, serviced, and unboxed.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "ergonomics",
+      "name": "Ergonomics and human factors",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Reach, force, posture, visibility, and error-proof use.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "ux",
+      "name": "User experience and usability",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "The customer's path from first touch to the outcome, including setup.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/03-software-and-embedded-architecture.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "packaging",
+      "name": "Packaging and unboxing",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Protection in shipping and a first experience that does not require a manual to start.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "serviceability",
+      "name": "Serviceability",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Access, fasteners, replacement, and repair without destroying the product.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "math_bounds",
+      "name": "Math bounds and unit-checked calculation",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "engcalc and scripted models that bound the design before geometry is trusted.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc",
+        "tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation"
+      ]
+    },
+    {
+      "id": "cad_brep",
+      "name": "CAD B-rep verification",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Scripted solid checks: validity, volume, envelope, interference, assemblability.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification",
+        "tools/TOOL-PLAYBOOKS.md#5-visual-render-inspection"
+      ]
+    },
+    {
+      "id": "fea",
+      "name": "FEA",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Structural or thermal finite-element analysis of a meshed solid.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix"
+      ]
+    },
+    {
+      "id": "cfd",
+      "name": "CFD",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Flow and conjugate heat-transfer simulation. No CFD solver is installed on the shared box.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "hardware/03-materials-thermal-and-contact-physics.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "spice",
+      "name": "SPICE circuit simulation",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Circuit simulation. ngspice is not installed on the shared box.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "benchtop_test",
+      "name": "Cheap benchtop physical test",
+      "stage": 3,
+      "kind": "gate",
+      "summary": "A physical test, preferably under a small budget, of the number-one physics risk against the success metric.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "evt",
+      "name": "EVT engineering validation",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Engineering builds that prove the design intent on real parts.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "dvt",
+      "name": "DVT design validation",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Design-intent builds that prove requirements, reliability, and compliance readiness.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "pvt",
+      "name": "PVT production validation",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Production-process builds that prove the factory can make the validated design.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "proof_of_reality",
+      "name": "Proof-of-reality gate",
+      "stage": 3,
+      "kind": "gate",
+      "summary": "A functional result is a physical or end-to-end test against the success metric. Renders, CAD audits, patent drafts, and roadmaps do not pass this gate.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "deterministic_verification",
+      "name": "Deterministic verification",
+      "stage": 3,
+      "kind": "concept",
+      "summary": "A frozen check another run can repeat: script, solver, test suite, or measurement. A model does not grade its own design.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification",
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "prior_art",
+      "name": "Prior art and freedom to operate",
+      "stage": 4,
+      "kind": "concept",
+      "summary": "What already exists, and whether the product can be made and sold without infringing. Generic searches only.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "provisional",
+      "name": "Provisional patent filing",
+      "stage": 4,
+      "kind": "artifact",
+      "summary": "A dated disclosure. It does not prove the product works.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "utility_filing",
+      "name": "Utility patent filing",
+      "stage": 4,
+      "kind": "artifact",
+      "summary": "A non-provisional filing. Filing and payment need the owner's approval.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "ul",
+      "name": "UL and product-safety listing",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "Safety listing where the product class requires it.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fcc",
+      "name": "FCC and radio compliance",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "Emissions and radio authorization for electronic and wireless products.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "ce",
+      "name": "CE marking",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "EU conformity, including applicable directives for safety, EMC, and substances.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fda",
+      "name": "FDA and medical claims",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "Applies when the product is a medical device or makes a clinical claim.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "cpsc",
+      "name": "CPSC and consumer product safety",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "Consumer-product hazards, including products used by children.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "rohs",
+      "name": "RoHS and restricted substances",
+      "stage": 4,
+      "kind": "compliance",
+      "summary": "Material restrictions that constrain coatings, solders, and purchased parts.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "regulatory",
+      "name": "Regulatory and safety compliance",
+      "stage": 4,
+      "kind": "discipline",
+      "summary": "The set of rules that must be designed in before production, not inspected in afterward.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "dfm",
+      "name": "Design for manufacturing",
+      "stage": 5,
+      "kind": "discipline",
+      "summary": "Geometry and process choices the chosen factory can hold at the target cost.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "dfa",
+      "name": "Design for assembly",
+      "stage": 5,
+      "kind": "discipline",
+      "summary": "Part count, insertion direction, fasteners, and poka-yoke.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "supply_chain",
+      "name": "Supply chain",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "Sources, lead times, and continuity of purchased parts and materials.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "costing",
+      "name": "Costing and COGS",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "Unit cost from BOM, process, yield, labor, packaging, and scrap.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#1-engcalc"
+      ]
+    },
+    {
+      "id": "bom",
+      "name": "Bill of materials",
+      "stage": 5,
+      "kind": "artifact",
+      "summary": "Every part, material, and purchased item, with source and cost.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "tooling",
+      "name": "Tooling",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "Molds, dies, fixtures, and the volume at which custom tooling pays back.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "dual_sourcing",
+      "name": "Dual sourcing",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "A second qualified source for parts whose loss would stop shipment.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "incoming_qc",
+      "name": "Incoming quality control",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "Checks on received parts against the drawing before they enter assembly.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "eol_test",
+      "name": "End-of-line test fixtures",
+      "stage": 5,
+      "kind": "concept",
+      "summary": "A production test that catches functional defects before the unit ships.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Quality assurance",
+      "stage": 5,
+      "kind": "discipline",
+      "summary": "The system that keeps shipped units inside the success metric.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "manufacturing",
+      "name": "Manufacturing",
+      "stage": 6,
+      "kind": "lifecycle",
+      "summary": "Making units with the validated process, tooling, and quality checks.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fulfillment",
+      "name": "Fulfillment",
+      "stage": 6,
+      "kind": "lifecycle",
+      "summary": "Packing and delivering the unit so it arrives usable.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "gtm",
+      "name": "Go-to-market",
+      "stage": 6,
+      "kind": "lifecycle",
+      "summary": "How the product reaches the customer, including setup instructions and support.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "field_telemetry",
+      "name": "Field telemetry and returns",
+      "stage": 6,
+      "kind": "concept",
+      "summary": "What units do in real use: failures, returns, support contacts, measured performance.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "customer_delight",
+      "name": "Product in a happy consumer's hands",
+      "stage": 6,
+      "kind": "lifecycle",
+      "summary": "The end of the lifecycle: the customer gets the promised outcome with little effort, and is glad to have it.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "v2_feedback",
+      "name": "v2 feedback loop",
+      "stage": 6,
+      "kind": "lifecycle",
+      "summary": "Field evidence returned to the need, the requirements, and the next design.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_wrong_problem",
+      "name": "Solving the stated solution instead of the need",
+      "stage": 0,
+      "kind": "failure_mode",
+      "summary": "Effort goes into an embodiment the user did not need.",
+      "chapters": [
+        "systems-and-ai/01-gestalt-and-problem-framing.md",
+        "systems-and-ai/05-senior-rigor-junior-curiosity.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_impossible_spec",
+      "name": "Spec that violates a physics floor",
+      "stage": 1,
+      "kind": "failure_mode",
+      "summary": "A requirement that energy, heat, strength, time, or cost cannot meet.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_floating",
+      "name": "Floating or colliding parts",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "No load path, no host attachment, or interference through the motion.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_overconstraint",
+      "name": "Over-constraint or tolerance bind",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "Parts bind, rattle, or miss the host because constraints or stacks were not designed.",
+      "chapters": [
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_thermal_runaway",
+      "name": "Thermal runaway or burn",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "A heater or power stage exceeds safe temperature because control or the independent cutoff failed.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_stick_wear",
+      "name": "Sticking, wear, or release damage",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "Contact physics ruins the surface, jams motion, or wears the tool.",
+      "chapters": [
+        "hardware/03-materials-thermal-and-contact-physics.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_emi",
+      "name": "EMI, ESD, or power integrity failure",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "Noise, discharge, or wiring drops reset or damage electronics.",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_control_fault",
+      "name": "Unsafe or unstable control",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "A control loop, state machine, or missing watchdog leaves the product in a bad state.",
+      "chapters": [
+        "systems-and-ai/03-software-and-embedded-architecture.md",
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_self_grade",
+      "name": "Self-graded or unverified claim",
+      "stage": 3,
+      "kind": "failure_mode",
+      "summary": "A design is called working because its author, a render, or an unchecked simulation said so.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_doc_substitute",
+      "name": "Documents substituted for a physical test",
+      "stage": 3,
+      "kind": "failure_mode",
+      "summary": "CAD, patent drafts, simulations, or roadmaps are treated as a functional product.",
+      "chapters": [
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_compliance_late",
+      "name": "Compliance discovered after design freeze",
+      "stage": 4,
+      "kind": "failure_mode",
+      "summary": "A safety, radio, substance, or medical rule forces a redesign late.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_unmakeable",
+      "name": "Design that cannot be made or assembled at cost",
+      "stage": 5,
+      "kind": "failure_mode",
+      "summary": "Tooling, tolerances, or assembly steps the process cannot hold.",
+      "chapters": [
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_field_escape",
+      "name": "Defect escapes to the customer",
+      "stage": 6,
+      "kind": "failure_mode",
+      "summary": "A unit reaches the customer and fails the promised outcome.",
+      "chapters": [
+        "hardware/06-hardware-failure-modes-and-red-teaming.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "idea",
+      "rel": "hands_off_to",
+      "to": "user_need",
+      "note": "Separate the proposed solution from the need."
+    },
+    {
+      "from": "user_need",
+      "rel": "hands_off_to",
+      "to": "human_impact",
+      "note": "Ask whether meeting the need helps people."
+    },
+    {
+      "from": "human_impact",
+      "rel": "hands_off_to",
+      "to": "gestalt",
+      "note": "Carry the human outcome into the gestalt."
+    },
+    {
+      "from": "market_context",
+      "rel": "hands_off_to",
+      "to": "gestalt",
+      "note": "Alternatives bound what 'better' means."
+    },
+    {
+      "from": "gestalt",
+      "rel": "hands_off_to",
+      "to": "success_metric",
+      "note": "The gestalt becomes a measurable success test."
+    },
+    {
+      "from": "success_metric",
+      "rel": "hands_off_to",
+      "to": "requirements",
+      "note": "Requirements inherit the success metric."
+    },
+    {
+      "from": "requirements",
+      "rel": "hands_off_to",
+      "to": "physics_floor",
+      "note": "Every hard requirement is checked against a floor."
+    },
+    {
+      "from": "physics_floor",
+      "rel": "hands_off_to",
+      "to": "system_architecture",
+      "note": "Only architectures inside the floors proceed."
+    },
+    {
+      "from": "system_architecture",
+      "rel": "hands_off_to",
+      "to": "interfaces",
+      "note": "Architecture names the interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "mechanical",
+      "note": "Mechanical design receives geometry and datum interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "materials",
+      "note": "Material and thermal design receives contact and temperature interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "electrical",
+      "note": "Electrical design receives power, signal, and safety interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "embedded",
+      "note": "Controls receive sensor, actuator, and timing interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "software",
+      "note": "Software receives data, platform, and user-flow interfaces."
+    },
+    {
+      "from": "interfaces",
+      "rel": "hands_off_to",
+      "to": "industrial_design",
+      "note": "Industrial design receives the user-facing envelope and use sequence."
+    },
+    {
+      "from": "mechanical",
+      "rel": "hands_off_to",
+      "to": "math_bounds",
+      "note": "Mechanical claims go to unit-checked bounds."
+    },
+    {
+      "from": "materials",
+      "rel": "hands_off_to",
+      "to": "math_bounds",
+      "note": "Thermal and material claims go to unit-checked bounds."
+    },
+    {
+      "from": "electrical",
+      "rel": "hands_off_to",
+      "to": "deterministic_verification",
+      "note": "Electrical claims go to deterministic checks."
+    },
+    {
+      "from": "embedded",
+      "rel": "hands_off_to",
+      "to": "deterministic_verification",
+      "note": "Firmware claims go to deterministic checks."
+    },
+    {
+      "from": "software",
+      "rel": "hands_off_to",
+      "to": "deterministic_verification",
+      "note": "Software claims go to deterministic checks."
+    },
+    {
+      "from": "math_bounds",
+      "rel": "hands_off_to",
+      "to": "cad_brep",
+      "note": "Verified parameters are fed into CAD."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "hands_off_to",
+      "to": "fea",
+      "note": "A checked solid may be meshed for FEA."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "hands_off_to",
+      "to": "benchtop_test",
+      "note": "A checked model still needs a physical test of the top risk."
+    },
+    {
+      "from": "fea",
+      "rel": "hands_off_to",
+      "to": "benchtop_test",
+      "note": "FEA narrows the physical test; it does not replace it."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "hands_off_to",
+      "to": "proof_of_reality",
+      "note": "The bench result is the evidence the reality gate reads."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "hands_off_to",
+      "to": "evt",
+      "note": "Only a passed reality gate justifies calling the next build an engineering validation."
+    },
+    {
+      "from": "evt",
+      "rel": "hands_off_to",
+      "to": "dvt",
+      "note": "EVT hands a design that works to design validation."
+    },
+    {
+      "from": "dvt",
+      "rel": "hands_off_to",
+      "to": "pvt",
+      "note": "DVT hands a validated design to production validation."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "hands_off_to",
+      "to": "prior_art",
+      "note": "IP work runs beside engineering and does not replace the reality gate."
+    },
+    {
+      "from": "prior_art",
+      "rel": "hands_off_to",
+      "to": "provisional",
+      "note": "Prior-art findings inform what a provisional discloses."
+    },
+    {
+      "from": "provisional",
+      "rel": "hands_off_to",
+      "to": "utility_filing",
+      "note": "A provisional may be followed by a utility filing, with approval."
+    },
+    {
+      "from": "regulatory",
+      "rel": "hands_off_to",
+      "to": "dvt",
+      "note": "Compliance criteria are part of design validation."
+    },
+    {
+      "from": "pvt",
+      "rel": "hands_off_to",
+      "to": "dfm",
+      "note": "Production validation confirms the manufacturing design."
+    },
+    {
+      "from": "dvt",
+      "rel": "hands_off_to",
+      "to": "dfm",
+      "note": "A validated design is released to manufacturing design."
+    },
+    {
+      "from": "dfm",
+      "rel": "hands_off_to",
+      "to": "dfa",
+      "note": "Manufacturing design and assembly design proceed together."
+    },
+    {
+      "from": "dfa",
+      "rel": "hands_off_to",
+      "to": "bom",
+      "note": "Assembly choices fix the BOM."
+    },
+    {
+      "from": "bom",
+      "rel": "hands_off_to",
+      "to": "costing",
+      "note": "The BOM is the basis of unit cost."
+    },
+    {
+      "from": "bom",
+      "rel": "hands_off_to",
+      "to": "supply_chain",
+      "note": "The BOM names what must be sourced."
+    },
+    {
+      "from": "supply_chain",
+      "rel": "hands_off_to",
+      "to": "manufacturing",
+      "note": "Sourced parts and a qualified process enter manufacturing."
+    },
+    {
+      "from": "quality",
+      "rel": "hands_off_to",
+      "to": "manufacturing",
+      "note": "Quality checks travel with the process."
+    },
+    {
+      "from": "manufacturing",
+      "rel": "hands_off_to",
+      "to": "fulfillment",
+      "note": "Finished units are packed and shipped."
+    },
+    {
+      "from": "fulfillment",
+      "rel": "hands_off_to",
+      "to": "gtm",
+      "note": "Delivered units reach the customer through the go-to-market path."
+    },
+    {
+      "from": "gtm",
+      "rel": "hands_off_to",
+      "to": "customer_delight",
+      "note": "The customer receives and uses the product."
+    },
+    {
+      "from": "customer_delight",
+      "rel": "hands_off_to",
+      "to": "field_telemetry",
+      "note": "Use, delight, and complaints become field evidence."
+    },
+    {
+      "from": "field_telemetry",
+      "rel": "hands_off_to",
+      "to": "v2_feedback",
+      "note": "Field evidence is turned into the next change."
+    },
+    {
+      "from": "v2_feedback",
+      "rel": "hands_off_to",
+      "to": "user_need",
+      "note": "v2 returns to the need, not only to the last embodiment."
+    },
+    {
+      "from": "v2_feedback",
+      "rel": "hands_off_to",
+      "to": "requirements",
+      "note": "Confirmed field gaps become requirement changes."
+    },
+    {
+      "from": "user_need",
+      "rel": "constrains",
+      "to": "requirements",
+      "note": "Requirements must serve the need, not the first embodiment."
+    },
+    {
+      "from": "success_metric",
+      "rel": "constrains",
+      "to": "requirements",
+      "note": "Each must-requirement needs a measurable criterion tied to success."
+    },
+    {
+      "from": "physics_floor",
+      "rel": "constrains",
+      "to": "requirements",
+      "note": "A requirement outside the physics floor is not a requirement; it is an impossibility."
+    },
+    {
+      "from": "physics_floor",
+      "rel": "constrains",
+      "to": "system_architecture",
+      "note": "Architecture cannot assume power, heat, force, or time the floor forbids."
+    },
+    {
+      "from": "safety_floor",
+      "rel": "constrains",
+      "to": "system_architecture",
+      "note": "Safety limits are architecture constraints, not later patches."
+    },
+    {
+      "from": "safety_floor",
+      "rel": "constrains",
+      "to": "electrical_safety",
+      "note": "The safety floor sets cutoff and insulation requirements."
+    },
+    {
+      "from": "safety_floor",
+      "rel": "constrains",
+      "to": "watchdogs",
+      "note": "The safety floor requires a safe state on fault."
+    },
+    {
+      "from": "cost_target",
+      "rel": "constrains",
+      "to": "dfm",
+      "note": "Process and part choices must land inside the cost target."
+    },
+    {
+      "from": "cost_target",
+      "rel": "constrains",
+      "to": "bom",
+      "note": "BOM cost is constrained by the target."
+    },
+    {
+      "from": "nomenclature",
+      "rel": "constrains",
+      "to": "reference_design",
+      "note": "The reference design uses the project's one set of names and frames."
+    },
+    {
+      "from": "nomenclature",
+      "rel": "constrains",
+      "to": "cad_brep",
+      "note": "CAD checks use the same names and axes as the reference design."
+    },
+    {
+      "from": "interfaces",
+      "rel": "constrains",
+      "to": "tolerances",
+      "note": "Interface datums define which dimensions enter the stack."
+    },
+    {
+      "from": "interfaces",
+      "rel": "constrains",
+      "to": "apis",
+      "note": "System interfaces become software contracts."
+    },
+    {
+      "from": "exact_constraint",
+      "rel": "constrains",
+      "to": "mechanisms",
+      "note": "A mechanism must constrain each degree of freedom once."
+    },
+    {
+      "from": "gdt",
+      "rel": "constrains",
+      "to": "tolerances",
+      "note": "GD&T defines the allowable variation the stack must absorb."
+    },
+    {
+      "from": "tolerances",
+      "rel": "constrains",
+      "to": "dfa",
+      "note": "Assembly must still go together at worst-case stack."
+    },
+    {
+      "from": "tolerances",
+      "rel": "constrains",
+      "to": "incoming_qc",
+      "note": "Incoming checks measure the dimensions the stack depends on."
+    },
+    {
+      "from": "stiffness",
+      "rel": "constrains",
+      "to": "kinematics",
+      "note": "Deflection changes the motion the kinematics assumed."
+    },
+    {
+      "from": "heat_transfer",
+      "rel": "constrains",
+      "to": "coatings",
+      "note": "Coating choice is limited by operating temperature and adhesion."
+    },
+    {
+      "from": "heat_transfer",
+      "rel": "constrains",
+      "to": "polymers",
+      "note": "Polymer use is limited by heat deflection and creep."
+    },
+    {
+      "from": "heat_transfer",
+      "rel": "constrains",
+      "to": "electrical_safety",
+      "note": "Heater power and cutoff design follow the thermal path."
+    },
+    {
+      "from": "rheology",
+      "rel": "constrains",
+      "to": "tribology",
+      "note": "Melt or soft-material flow changes friction, sticking, and release."
+    },
+    {
+      "from": "tribology",
+      "rel": "constrains",
+      "to": "coatings",
+      "note": "Friction and wear set the coating requirement."
+    },
+    {
+      "from": "power_electronics",
+      "rel": "constrains",
+      "to": "actuators",
+      "note": "Available power and current limit actuator choice."
+    },
+    {
+      "from": "sensors",
+      "rel": "constrains",
+      "to": "pid_mpc",
+      "note": "Control quality cannot exceed what the sensor can observe."
+    },
+    {
+      "from": "actuators",
+      "rel": "constrains",
+      "to": "kinematics",
+      "note": "Actuator force, speed, and stroke limit the motion."
+    },
+    {
+      "from": "emi_esd",
+      "rel": "constrains",
+      "to": "sensors",
+      "note": "Noise and discharge constrain sensor accuracy and survival."
+    },
+    {
+      "from": "watchdogs",
+      "rel": "constrains",
+      "to": "firmware",
+      "note": "Firmware must reach a safe state when the watchdog fires."
+    },
+    {
+      "from": "state_machines",
+      "rel": "constrains",
+      "to": "firmware",
+      "note": "Firmware behavior is constrained to legal states and transitions."
+    },
+    {
+      "from": "security",
+      "rel": "constrains",
+      "to": "platforms",
+      "note": "Platform shipping includes secret handling, updates, and data protection."
+    },
+    {
+      "from": "ergonomics",
+      "rel": "constrains",
+      "to": "industrial_design",
+      "note": "Human reach, force, and error limits constrain form."
+    },
+    {
+      "from": "ux",
+      "rel": "constrains",
+      "to": "industrial_design",
+      "note": "The use sequence constrains controls, labels, and setup."
+    },
+    {
+      "from": "serviceability",
+      "rel": "constrains",
+      "to": "dfa",
+      "note": "Assembly choices must leave a service path."
+    },
+    {
+      "from": "regulatory",
+      "rel": "constrains",
+      "to": "materials",
+      "note": "Substance and safety rules constrain materials and coatings."
+    },
+    {
+      "from": "rohs",
+      "rel": "constrains",
+      "to": "bom",
+      "note": "Restricted substances constrain purchased parts and finishes."
+    },
+    {
+      "from": "fcc",
+      "rel": "constrains",
+      "to": "emi_esd",
+      "note": "Radio and emissions limits constrain EMC design."
+    },
+    {
+      "from": "fda",
+      "rel": "constrains",
+      "to": "biomedical",
+      "note": "A medical claim constrains evidence, labeling, and design controls."
+    },
+    {
+      "from": "cpsc",
+      "rel": "constrains",
+      "to": "industrial_design",
+      "note": "Consumer hazards constrain edges, small parts, heat, and warnings."
+    },
+    {
+      "from": "ul",
+      "rel": "constrains",
+      "to": "electrical_safety",
+      "note": "Listing requirements constrain insulation, spacing, and cutoffs."
+    },
+    {
+      "from": "tooling",
+      "rel": "constrains",
+      "to": "dfm",
+      "note": "The chosen process and tooling constrain features, draft, and tolerances."
+    },
+    {
+      "from": "dfm",
+      "rel": "constrains",
+      "to": "mechanical",
+      "note": "Manufacturable geometry constrains mechanical features."
+    },
+    {
+      "from": "packaging",
+      "rel": "constrains",
+      "to": "fulfillment",
+      "note": "Packaging must protect the product through shipment."
+    },
+    {
+      "from": "success_metric",
+      "rel": "constrains",
+      "to": "customer_delight",
+      "note": "Delight is judged by the promised outcome, not by feature count."
+    },
+    {
+      "from": "optical",
+      "rel": "constrains",
+      "to": "sensors",
+      "note": "Optical measurement constrains sensor choice, alignment, and calibration."
+    },
+    {
+      "from": "biomedical",
+      "rel": "constrains",
+      "to": "safety_floor",
+      "note": "Body contact and clinical use raise the safety floor."
+    },
+    {
+      "from": "chemical_process",
+      "rel": "constrains",
+      "to": "safety_floor",
+      "note": "Process hazards raise the safety floor."
+    },
+    {
+      "from": "gestalt",
+      "rel": "requires",
+      "to": "stated_vs_root",
+      "note": "A gestalt is incomplete until the stated solution is separated from the root need."
+    },
+    {
+      "from": "requirements",
+      "rel": "requires",
+      "to": "success_metric",
+      "note": "Requirements without a success metric cannot be verified."
+    },
+    {
+      "from": "system_architecture",
+      "rel": "requires",
+      "to": "nomenclature",
+      "note": "Architecture handoff requires one project language."
+    },
+    {
+      "from": "system_architecture",
+      "rel": "requires",
+      "to": "interfaces",
+      "note": "An architecture is not usable downstream until interfaces are named."
+    },
+    {
+      "from": "mechanical",
+      "rel": "requires",
+      "to": "exact_constraint",
+      "note": "A mechanism design requires an explicit constraint count."
+    },
+    {
+      "from": "mechanical",
+      "rel": "requires",
+      "to": "tolerances",
+      "note": "A fit to a real host requires a tolerance stack."
+    },
+    {
+      "from": "mechanisms",
+      "rel": "requires",
+      "to": "kinematics",
+      "note": "A mechanism requires a defined motion and clearance through that motion."
+    },
+    {
+      "from": "actuators",
+      "rel": "requires",
+      "to": "power_electronics",
+      "note": "An actuator requires a power path that can drive it safely."
+    },
+    {
+      "from": "pid_mpc",
+      "rel": "requires",
+      "to": "sensors",
+      "note": "Closed-loop control requires a sensor that observes the controlled quantity."
+    },
+    {
+      "from": "firmware",
+      "rel": "requires",
+      "to": "state_machines",
+      "note": "Real-time firmware requires explicit states for modes and faults."
+    },
+    {
+      "from": "hil",
+      "rel": "requires",
+      "to": "firmware",
+      "note": "Hardware-in-the-loop requires firmware that can run on the target or its emulator."
+    },
+    {
+      "from": "software",
+      "rel": "requires",
+      "to": "deterministic_verification",
+      "note": "A software result requires a repeatable check."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "requires",
+      "to": "reference_design",
+      "note": "B-rep checks require a labeled baseline to compare against."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "requires",
+      "to": "success_metric",
+      "note": "A bench test requires the pass/fail metric named first."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "requires",
+      "to": "benchtop_test",
+      "note": "For hardware, the reality gate requires a physical test. Software requires an end-to-end run."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "requires",
+      "to": "deterministic_verification",
+      "note": "The reality gate requires recorded deterministic evidence, not an impression."
+    },
+    {
+      "from": "evt",
+      "rel": "requires",
+      "to": "proof_of_reality",
+      "note": "EVT claims require the reality gate, not a render."
+    },
+    {
+      "from": "dvt",
+      "rel": "requires",
+      "to": "regulatory",
+      "note": "Design validation requires the applicable compliance criteria to be known."
+    },
+    {
+      "from": "pvt",
+      "rel": "requires",
+      "to": "eol_test",
+      "note": "Production validation requires an end-of-line test that can catch functional defects."
+    },
+    {
+      "from": "manufacturing",
+      "rel": "requires",
+      "to": "quality",
+      "note": "Manufacturing release requires a quality system."
+    },
+    {
+      "from": "manufacturing",
+      "rel": "requires",
+      "to": "incoming_qc",
+      "note": "Production requires incoming checks on critical parts."
+    },
+    {
+      "from": "supply_chain",
+      "rel": "requires",
+      "to": "dual_sourcing",
+      "note": "A part that can stop shipment requires a second source or an accepted risk."
+    },
+    {
+      "from": "utility_filing",
+      "rel": "requires",
+      "to": "prior_art",
+      "note": "A filing decision requires prior-art research."
+    },
+    {
+      "from": "customer_delight",
+      "rel": "requires",
+      "to": "ux",
+      "note": "A happy customer requires a usable path to the outcome."
+    },
+    {
+      "from": "v2_feedback",
+      "rel": "requires",
+      "to": "field_telemetry",
+      "note": "A v2 change requires field evidence, not only internal opinion."
+    },
+    {
+      "from": "fea",
+      "rel": "requires",
+      "to": "cad_brep",
+      "note": "FEA requires a valid solid and known loads and materials."
+    },
+    {
+      "from": "industrial_design",
+      "rel": "requires",
+      "to": "ergonomics",
+      "note": "Industrial design requires human-factors limits."
+    },
+    {
+      "from": "math_bounds",
+      "rel": "verifies",
+      "to": "physics_floor",
+      "note": "Unit-checked bounds verify whether the floor is met."
+    },
+    {
+      "from": "math_bounds",
+      "rel": "verifies",
+      "to": "requirements",
+      "note": "Bounds verify that requirements are physically possible."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "verifies",
+      "to": "mechanical",
+      "note": "B-rep checks verify validity, envelope, interference, and assemblability."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "verifies",
+      "to": "interfaces",
+      "note": "B-rep checks verify clearance at named interfaces."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "verifies",
+      "to": "dfa",
+      "note": "Move-and-subtract checks verify straight-line assemblability."
+    },
+    {
+      "from": "fea",
+      "rel": "verifies",
+      "to": "stiffness",
+      "note": "FEA verifies deflection and stress against the stiffness and strength claim."
+    },
+    {
+      "from": "fea",
+      "rel": "verifies",
+      "to": "fatigue",
+      "note": "FEA stress ranges support a fatigue claim, which still needs test evidence for life."
+    },
+    {
+      "from": "fea",
+      "rel": "verifies",
+      "to": "heat_transfer",
+      "note": "Thermal FEA verifies temperature distribution when a solver is set up for it."
+    },
+    {
+      "from": "deterministic_verification",
+      "rel": "verifies",
+      "to": "software",
+      "note": "Repeatable tests verify software behavior."
+    },
+    {
+      "from": "deterministic_verification",
+      "rel": "verifies",
+      "to": "firmware",
+      "note": "Repeatable tests verify firmware behavior."
+    },
+    {
+      "from": "formal_verification",
+      "rel": "verifies",
+      "to": "state_machines",
+      "note": "Property or formal checks verify that illegal states are unreachable."
+    },
+    {
+      "from": "hil",
+      "rel": "verifies",
+      "to": "embedded",
+      "note": "Hardware-in-the-loop verifies embedded behavior on real I/O."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "verifies",
+      "to": "tribology",
+      "note": "A physical contact test verifies friction, sticking, and release."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "verifies",
+      "to": "heat_transfer",
+      "note": "Measured temperatures verify the thermal model."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "verifies",
+      "to": "tolerances",
+      "note": "Measured host and part dimensions verify the stack."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "verifies",
+      "to": "success_metric",
+      "note": "A physical test against the metric verifies the product claim."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "verifies",
+      "to": "success_metric",
+      "note": "The reality gate verifies that the success metric was actually met."
+    },
+    {
+      "from": "evt",
+      "rel": "verifies",
+      "to": "system_architecture",
+      "note": "EVT verifies that the architecture works on real parts."
+    },
+    {
+      "from": "dvt",
+      "rel": "verifies",
+      "to": "requirements",
+      "note": "DVT verifies the requirements on design-intent builds."
+    },
+    {
+      "from": "pvt",
+      "rel": "verifies",
+      "to": "dfm",
+      "note": "PVT verifies that the manufacturing process makes the validated design."
+    },
+    {
+      "from": "eol_test",
+      "rel": "verifies",
+      "to": "quality",
+      "note": "End-of-line results verify that shipped units meet the functional checks."
+    },
+    {
+      "from": "incoming_qc",
+      "rel": "verifies",
+      "to": "tolerances",
+      "note": "Incoming measurements verify supplier dimensions against the stack."
+    },
+    {
+      "from": "field_telemetry",
+      "rel": "verifies",
+      "to": "customer_delight",
+      "note": "Field results verify whether customers actually got the outcome."
+    },
+    {
+      "from": "field_telemetry",
+      "rel": "verifies",
+      "to": "quality",
+      "note": "Returns and failures verify whether quality escaped."
+    },
+    {
+      "from": "cost_target",
+      "rel": "trades_off_against",
+      "to": "tolerances",
+      "note": "Tighter tolerances usually cost more."
+    },
+    {
+      "from": "cost_target",
+      "rel": "trades_off_against",
+      "to": "materials",
+      "note": "Higher-performance materials usually cost more."
+    },
+    {
+      "from": "stiffness",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "More stiffness often adds mass, material, or process cost."
+    },
+    {
+      "from": "mechanisms",
+      "rel": "trades_off_against",
+      "to": "exact_constraint",
+      "note": "Added adjustment or compliance can trade against exact location."
+    },
+    {
+      "from": "pid_mpc",
+      "rel": "trades_off_against",
+      "to": "mechanisms",
+      "note": "Active control trades against a passive mechanism that may hold the metric with fewer failures."
+    },
+    {
+      "from": "heat_transfer",
+      "rel": "trades_off_against",
+      "to": "power_electronics",
+      "note": "Faster heating or cooling trades against power, mass, and safety margin."
+    },
+    {
+      "from": "coatings",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "Specialty coatings trade performance against cost and process complexity."
+    },
+    {
+      "from": "serviceability",
+      "rel": "trades_off_against",
+      "to": "dfa",
+      "note": "Easy service can add fasteners or parts that assembly would rather delete."
+    },
+    {
+      "from": "security",
+      "rel": "trades_off_against",
+      "to": "ux",
+      "note": "Stronger security can add steps the customer must perform."
+    },
+    {
+      "from": "tooling",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "Custom tooling lowers unit cost only after volume pays back the tool."
+    },
+    {
+      "from": "dual_sourcing",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "A second source costs qualification effort and sometimes unit price."
+    },
+    {
+      "from": "packaging",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "Protective packaging and unboxing quality add cost."
+    },
+    {
+      "from": "regulatory",
+      "rel": "trades_off_against",
+      "to": "system_architecture",
+      "note": "Compliance constraints can force architecture changes and cost."
+    },
+    {
+      "from": "acoustics",
+      "rel": "trades_off_against",
+      "to": "stiffness",
+      "note": "Noise treatments can trade against stiffness, mass, or cooling."
+    },
+    {
+      "from": "industrial_design",
+      "rel": "trades_off_against",
+      "to": "dfm",
+      "note": "Appearance features can fight draft, parting lines, and cost."
+    },
+    {
+      "from": "idea",
+      "rel": "fails_via",
+      "to": "fm_wrong_problem",
+      "note": "An idea fails when the team builds the stated solution and misses the need."
+    },
+    {
+      "from": "gestalt",
+      "rel": "fails_via",
+      "to": "fm_wrong_problem",
+      "note": "A weak gestalt carries the wrong problem into requirements."
+    },
+    {
+      "from": "requirements",
+      "rel": "fails_via",
+      "to": "fm_impossible_spec",
+      "note": "Requirements fail when they demand what the physics floor forbids."
+    },
+    {
+      "from": "mechanical",
+      "rel": "fails_via",
+      "to": "fm_floating",
+      "note": "Mechanical design fails when parts float, collide, or have no load path."
+    },
+    {
+      "from": "mechanical",
+      "rel": "fails_via",
+      "to": "fm_overconstraint",
+      "note": "Mechanical design fails when fits bind or rattle."
+    },
+    {
+      "from": "tolerances",
+      "rel": "fails_via",
+      "to": "fm_overconstraint",
+      "note": "A stack fails when worst-case variation closes a clearance."
+    },
+    {
+      "from": "tribology",
+      "rel": "fails_via",
+      "to": "fm_stick_wear",
+      "note": "Contact design fails by sticking, smearing, wear, or bad release."
+    },
+    {
+      "from": "heat_transfer",
+      "rel": "fails_via",
+      "to": "fm_thermal_runaway",
+      "note": "Thermal design fails when temperature is not limited independently of software."
+    },
+    {
+      "from": "electrical",
+      "rel": "fails_via",
+      "to": "fm_emi",
+      "note": "Electrical design fails through noise, discharge, connectors, or power drops."
+    },
+    {
+      "from": "electrical_safety",
+      "rel": "fails_via",
+      "to": "fm_thermal_runaway",
+      "note": "Safety design fails when the independent cutoff is missing or untested."
+    },
+    {
+      "from": "embedded",
+      "rel": "fails_via",
+      "to": "fm_control_fault",
+      "note": "Embedded design fails through unstable control, illegal states, or hangs."
+    },
+    {
+      "from": "firmware",
+      "rel": "fails_via",
+      "to": "fm_control_fault",
+      "note": "Firmware fails when faults are not driven to a safe state."
+    },
+    {
+      "from": "software",
+      "rel": "fails_via",
+      "to": "fm_self_grade",
+      "note": "Software fails when passing is declared without a repeatable check."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "fails_via",
+      "to": "fm_doc_substitute",
+      "note": "A passed CAD check fails as evidence if it is treated as a physical result."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "fails_via",
+      "to": "fm_doc_substitute",
+      "note": "The reality gate fails when documents are accepted in place of a test."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "fails_via",
+      "to": "fm_self_grade",
+      "note": "The reality gate fails when the designer grades the design."
+    },
+    {
+      "from": "regulatory",
+      "rel": "fails_via",
+      "to": "fm_compliance_late",
+      "note": "Compliance fails when it is checked only after the design is frozen."
+    },
+    {
+      "from": "dfm",
+      "rel": "fails_via",
+      "to": "fm_unmakeable",
+      "note": "Manufacturing design fails when the process cannot hold the geometry or cost."
+    },
+    {
+      "from": "dfa",
+      "rel": "fails_via",
+      "to": "fm_unmakeable",
+      "note": "Assembly design fails when the product cannot be assembled or serviced as drawn."
+    },
+    {
+      "from": "quality",
+      "rel": "fails_via",
+      "to": "fm_field_escape",
+      "note": "Quality fails when a defective unit reaches the customer."
+    },
+    {
+      "from": "customer_delight",
+      "rel": "fails_via",
+      "to": "fm_field_escape",
+      "note": "The customer outcome fails when the delivered unit misses the promised result."
+    },
+    {
+      "from": "manufacturing",
+      "rel": "fails_via",
+      "to": "fm_field_escape",
+      "note": "Manufacturing fails when process drift ships a bad unit."
+    },
+    {
+      "from": "mechanical",
+      "rel": "requires",
+      "to": "vibrations",
+      "note": "Vibration is part of mechanical and structural design."
+    },
+    {
+      "from": "mechanical",
+      "rel": "requires",
+      "to": "fatigue",
+      "note": "Fatigue is part of mechanical and structural design."
+    },
+    {
+      "from": "mechanical",
+      "rel": "requires",
+      "to": "acoustics",
+      "note": "Noise and rattle are part of mechanical design."
+    },
+    {
+      "from": "materials",
+      "rel": "requires",
+      "to": "metals",
+      "note": "Metals are a materials sub-discipline."
+    },
+    {
+      "from": "materials",
+      "rel": "requires",
+      "to": "fluids",
+      "note": "Fluid behavior is part of materials, thermal, and fluid engineering."
+    },
+    {
+      "from": "materials",
+      "rel": "requires",
+      "to": "corrosion",
+      "note": "Corrosion is part of materials and environmental design."
+    },
+    {
+      "from": "materials",
+      "rel": "requires",
+      "to": "polymers",
+      "note": "Polymers are a materials sub-discipline."
+    },
+    {
+      "from": "electrical",
+      "rel": "requires",
+      "to": "analog_digital",
+      "note": "Analog and digital circuits are part of electrical design."
+    },
+    {
+      "from": "embedded",
+      "rel": "requires",
+      "to": "robotics",
+      "note": "Robotics combines embedded control with mechanisms."
+    },
+    {
+      "from": "software",
+      "rel": "requires",
+      "to": "sw_architecture",
+      "note": "Software architecture is part of software and systems engineering."
+    },
+    {
+      "from": "software",
+      "rel": "requires",
+      "to": "ai_components",
+      "note": "AI components are part of software and systems engineering."
+    },
+    {
+      "from": "regulatory",
+      "rel": "requires",
+      "to": "ce",
+      "note": "CE marking is part of regulatory compliance where the market requires it."
+    },
+    {
+      "from": "vibrations",
+      "rel": "constrains",
+      "to": "fatigue",
+      "note": "Vibration loads drive fatigue."
+    },
+    {
+      "from": "vibrations",
+      "rel": "constrains",
+      "to": "acoustics",
+      "note": "Structural vibration drives audible noise."
+    },
+    {
+      "from": "corrosion",
+      "rel": "constrains",
+      "to": "metals",
+      "note": "Corrosion limits metal choice and protection."
+    },
+    {
+      "from": "fluids",
+      "rel": "constrains",
+      "to": "heat_transfer",
+      "note": "Fluid flow constrains convective cooling."
+    },
+    {
+      "from": "analog_digital",
+      "rel": "constrains",
+      "to": "sensors",
+      "note": "Analog and digital front ends constrain sensor readout."
+    },
+    {
+      "from": "robotics",
+      "rel": "constrains",
+      "to": "kinematics",
+      "note": "Robotics constrains coordinated motion."
+    },
+    {
+      "from": "sw_architecture",
+      "rel": "constrains",
+      "to": "apis",
+      "note": "Architecture constrains API boundaries."
+    },
+    {
+      "from": "ai_components",
+      "rel": "constrains",
+      "to": "deterministic_verification",
+      "note": "AI outputs are constrained by deterministic checks around them."
+    },
+    {
+      "from": "ce",
+      "rel": "constrains",
+      "to": "emi_esd",
+      "note": "CE EMC requirements constrain emissions and immunity design."
+    },
+    {
+      "from": "cfd",
+      "rel": "verifies",
+      "to": "fluids",
+      "note": "CFD verifies a flow or cooling claim when a solver is available. It is not installed on this box."
+    },
+    {
+      "from": "spice",
+      "rel": "verifies",
+      "to": "analog_digital",
+      "note": "SPICE verifies circuit behavior when a simulator is available. ngspice is not installed on this box."
+    },
+    {
+      "from": "cfd",
+      "rel": "hands_off_to",
+      "to": "benchtop_test",
+      "note": "A CFD result still hands off to a physical check of the flow or thermal claim."
+    },
+    {
+      "from": "spice",
+      "rel": "hands_off_to",
+      "to": "benchtop_test",
+      "note": "A SPICE result still hands off to a measured circuit check."
+    }
+  ]
+}
