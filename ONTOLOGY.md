@@ -8,7 +8,7 @@ If it disagrees with an active skill or with the project owner's own terms, the 
 
 **Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). When a design is stuck, or a change must not regress, use [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): the DoE virtual lab, sim-to-real calibration, Hardware CI, ICDs and hard budgets, ugly prototypes, and the scar-tissue failure-to-test loop.
 
-Graph size: **133 nodes**, **298 typed edges**.
+Graph size: **134 nodes**, **308 typed edges**.
 
 ## Relation types
 
@@ -16,9 +16,9 @@ Every edge has exactly one of these types. Direction matters.
 
 | Type | Meaning | Count |
 |---|---|---|
-| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 77 |
+| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 85 |
 | `requires` | A requires B: A cannot be completed, trusted, or released without B. | 60 |
-| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 39 |
+| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 41 |
 | `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 17 |
 | `hands_off_to` | A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them. | 72 |
 | `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 33 |
@@ -54,6 +54,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `success_metric` | Measurable success metric | artifact | A pass/fail number or observable outcome named before design and before any test. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
 | `stated_vs_root` | Stated solution versus root need | concept | The proposed embodiment is a hypothesis. The root need may be met by a simpler embodiment. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `fm_wrong_problem` | Solving the stated solution instead of the need | failure_mode | Effort goes into an embodiment the user did not need. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `engineering_mindset` | Engineering mindset and operating maxims | concept | Foundational operating rules for every domain: first principles, question requirements, delete before simplify, urgency, negative feedback, truth-seeking, and Any user input is error. | [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md), [references/ELON_INTERVIEW_CORPUS.md](references/ELON_INTERVIEW_CORPUS.md) | — |
 
 ## Stage 1: First-Principles Physics, Requirements and System Architecture
 
@@ -61,7 +62,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 |---|---|---|---|---|---|
 | `requirements` | Requirements | artifact | Must and want requirements, each with a reason, a metric, and a label of measured, assumed, or placeholder. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `hardware/01-first-principles-physics-and-bounds.md` | — |
 | `physics_floor` | Physics and logic floor | gate | Order-of-magnitude bounds that kill impossible specs before CAD: energy, force, heat, time, bandwidth, cost. | `hardware/01-first-principles-physics-and-bounds.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
-| `system_architecture` | System architecture | artifact | The simplest partition of functions, interfaces, and energy or information flows that can meet the metric. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
+| `system_architecture` | System architecture | artifact | The simplest partition of functions, interfaces, and energy or information flows that can meet the metric. Lock the primary programming language and stack at Stage 1 freeze via the Software Language & Stack Arbitration Panel + ADR. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `interfaces` | Interfaces and datums | concept | Named boundaries between subsystems and to the host, user, power, and environment. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
 | `nomenclature` | Project language and reference frames | artifact | One name per part, standard direction words, and a versioned labeled reference design. | `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
 | `safety_floor` | Safety floor | gate | Hazards that must be impossible or independently cut off: burn, pinch, shock, runaway heat, data loss, unsafe motion. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
@@ -105,14 +106,14 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `pcb_ecad` | PCB layout and ECAD-as-code | subdiscipline | Schematic capture, PCB layout, headless ERC/DRC, Gerber/BOM/STEP export, and code-first ECAD (KiCad CLI, atopile, tscircuit, SKiDL). | `tools/TOOL-PLAYBOOKS.md`, `tools/OPEN-SOURCE-TOOLCHAINS.md` |
 | `silicon_eda` | Custom silicon (ASIC/FPGA) and open-source EDA | subdiscipline | RTL synthesis, HDL construction, verification, open foundry PDKs (SKY130, IHP SG13G2), and RTL-to-GDSII flows (Yosys, Verilator, cocotb, OpenROAD, LibreLane, KLayout, Magic, Xschem). | `tools/TOOL-PLAYBOOKS.md`, `tools/OPEN-SOURCE-TOOLCHAINS.md` |
 | `embedded` | Embedded, controls, and robotics | discipline | Real-time behavior that senses, decides, and acts on hardware. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
-| `firmware` | Real-time firmware | subdiscipline | Timing, interrupts, startup, and bounded behavior on the controller. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
+| `firmware` | Real-time firmware | subdiscipline | Timing, interrupts, startup, and bounded behavior on the controller. Target firmware language/RTOS choices require a Stage 1 Software Language & Stack Arbitration Panel + ADR before lock. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `pid_mpc` | Feedback control: PID and MPC | subdiscipline | Closed-loop control used only where passive design cannot hold the metric. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
 | `state_machines` | State machines | subdiscipline | Explicit modes, transitions, and illegal-state handling. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `watchdogs` | Watchdogs and fault handling | subdiscipline | Independent detection of hangs, sensor loss, and runaway outputs, with a safe state. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `hil` | Hardware-in-the-loop | subdiscipline | Controller tested against real or emulated hardware I/O before the product is trusted. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement), [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `robotics` | Robotics | subdiscipline | Coordinated sensing, planning, and actuation on a moving machine. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
 | `software` | Software, systems, and AI engineering | discipline | Applications, services, data, and AI components of a product. | `systems-and-ai/03-software-and-embedded-architecture.md`, `systems-and-ai/04-ai-agent-engineering-workflows.md` | — |
-| `sw_architecture` | Software architecture | subdiscipline | Minimum viable structure, module boundaries, and the shared core versus each product wedge. | `systems-and-ai/03-software-and-embedded-architecture.md` | — |
+| `sw_architecture` | Software architecture | subdiscipline | Minimum viable structure, module boundaries, and the shared core versus each product wedge. Primary language and runtime choices require a Stage 1 Software Language & Stack Arbitration Panel + ADR before implementation. | `systems-and-ai/03-software-and-embedded-architecture.md` | — |
 | `apis` | APIs and data contracts | subdiscipline | Stable interfaces, schemas, versioning, and error behavior. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `platforms` | Mobile, desktop, and cloud | subdiscipline | Platform shipping constraints: install, permissions, offline behavior, updates. | `systems-and-ai/03-software-and-embedded-architecture.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `formal_verification` | Formal and property verification | subdiscipline | Invariants, property tests, and formal checks for critical logic. | `systems-and-ai/02-simulation-and-deterministic-verification.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
@@ -218,6 +219,14 @@ Read an edge as `from` —relation→ `to`.
 
 | From | To | Note |
 |---|---|---|
+| `engineering_mindset` | `gestalt` | Mindset constrains how the problem gestalt is framed. |
+| `engineering_mindset` | `requirements` | Question requirements and make them less dumb before design. |
+| `engineering_mindset` | `physics_floor` | Physics is the law; everything else is a recommendation. |
+| `engineering_mindset` | `ux` | Any user input is error: remove user actions the product can do itself. |
+| `engineering_mindset` | `cost_target` | Compare cost with the raw-material floor and delete before optimizing. |
+| `engineering_mindset` | `dfm` | Delete parts and process steps before designing manufacturing around them. |
+| `engineering_mindset` | `manufacturing` | Manufacturing is the machine that makes the machine. |
+| `engineering_mindset` | `user_manual_and_qsg` | Remove user input before documenting what remains. |
 | `user_need` | `requirements` | Requirements must serve the need, not the first embodiment. |
 | `success_metric` | `requirements` | Each must-requirement needs a measurable criterion tied to success. |
 | `physics_floor` | `requirements` | A requirement outside the physics floor is not a requirement; it is an impossibility. |
@@ -365,6 +374,8 @@ Read an edge as `from` —relation→ `to`.
 
 | From | To | Note |
 |---|---|---|
+| `test_to_failure` | `engineering_mindset` | A test to failure checks whether the mindset claims survive physical reality. |
+| `proof_of_reality` | `engineering_mindset` | Proof of reality checks that the mindset produced a working result. |
 | `math_bounds` | `physics_floor` | Unit-checked bounds verify whether the floor is met. |
 | `math_bounds` | `requirements` | Bounds verify that requirements are physically possible. |
 | `cad_brep` | `mechanical` | B-rep checks verify validity, envelope, interference, and assemblability. |

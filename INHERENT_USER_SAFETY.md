@@ -54,6 +54,18 @@ Run this compact gate on **every user-facing part, surface, opening, emission, c
 
 ## 4. Federally Compliant + Common-Sense User Manual, Quick Start Guide & IKEA-Style CAD Projection Drawings
 
+
+### Pre-Documentation Elimination Gate — Any user input is error
+
+Before writing the Quick Start Guide, the User Manual, or an assembly drawing, treat every user action as an error to eliminate. Operating rule: **Any user input is error.** Recorded wording is "all input is error" or "all user input is error."
+
+1. List every setup, calibration, confirmation, mode choice, and assembly action the user is asked to perform.
+2. Delete or automate each action the product can do itself.
+3. Only then document the actions that remain, and only then add residual-risk warnings for hazards that cannot be designed out.
+
+See [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md).
+
+
 Every shipped product must include **two complementary user documents** generated directly from the authoritative engineering design—never as an afterthought written from memory:
 
 ### 4.1 Two-Document Architecture

@@ -290,8 +290,10 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 - **Zero-Touch Auto-Calibration:** Where precision alignment or setup is required, use QR-linked factory calibration, automatic touch-off/self-test routines, or self-centering mechanics so the product calibrates itself.
 - **One-Button Operation:** Like pressing a single button to start self-driving, the user expresses their simple intent (*"Water the garden," "Grind for espresso," "Start"*) and all the coordinated engineering systems handle the complexity silently.
 
+- **Any user input is error:** Treat every setup step, calibration, mode choice, confirmation, or assembly action demanded of the user as a design error to remove or shrink. If the product can already do the thing, the product should do it. Recorded wording is "all input is error" or "all user input is error"; the operating rule here uses the requested phrase "Any user input is error." See [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md).
+
 ### 4.8 End-to-End Engineering Ontology (Stages 0–6)
-Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**133 nodes**, **298 typed edges**):
+Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**134 nodes**, **308 typed edges**):
 - **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
 - **Prevent Blind Spots:** Before freezing any subsystem or milestone, query the owning discipline's `constrains` and `trades_off_against` neighbor edges in [ontology.json](ontology.json) so mechanical, thermal, electrical, firmware, DFM, regulatory, and fulfillment interfaces are never missed.
 - **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.

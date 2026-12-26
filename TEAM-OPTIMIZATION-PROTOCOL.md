@@ -31,6 +31,7 @@ Before a design, architecture, or requirement set is frozen, or before a milesto
 3. Check each neighbor constraint against the design, with a number from `engcalc` or a CAD/test result where the constraint is numeric.
 4. Record open neighbor constraints. Do not freeze over an unchecked interface.
 5. Check the frozen ICD and hard budgets in [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md). An interface that is still open, or a budget with no reserve, blocks the freeze.
+6. If this freeze is the Stage 1 Architecture Freeze and it locks the programming language or core runtime stack for a new product, service, firmware, or major rewrite, convene the Software Language & Stack Arbitration Panel in section 3a before the freeze. Trivial one-off scripts, throwaway data checks, and small utilities are exempt.
 
 ### Trigger C — Post-failure autopsy
 
@@ -110,6 +111,45 @@ How:
 5. The advisor does not grade the design as working. Only deterministic checks and physical or end-to-end tests do that.
 
 Do not launch a red-team pass for a typo, a routine status update, or a document polish.
+
+## 3a. Software Language & Stack Arbitration Panel
+
+This panel is part of the pre-freeze check in Trigger B, not a fourth review trigger and not a scheduled routine. Run it once, at the **Stage 1 Architecture Freeze**, before locking the programming language or core runtime stack for any **new product, service, firmware, or major rewrite**.
+
+Exempt trivial one-off scripts, throwaway data checks, and small utilities. Do not add this panel to quick work. An existing codebase keeps its language unless the work is a major rewrite.
+
+### Panel composition
+
+Convene a fresh-context panel of master software engineering subagents, one per lens:
+
+| Lens | What it judges |
+|---|---|
+| **Systems & Performance** | Latency, memory footprint, real-time determinism, hardware / FFI / SIMD access, cold-start and runtime cost. |
+| **Safety, Reliability, Memory & Type Guarantees** | Memory safety, concurrency correctness, static type strength, formal-verification and static-analysis tooling, failure-mode containment. |
+| **Ecosystem & Delivery Velocity** | First-class libraries and SDKs for the domain, build and test speed, AI-agent codegen reliability, hiring and community longevity, supply-chain health. |
+| **Target Platform, Deployment & Maintenance** | Target OS, MCU, mobile, or web constraints, cross-compilation, binary distribution, observability, long-term upgrade and dependency churn. |
+
+Give every panelist the same packet: the gestalt, the success metric, the Stage 1 requirements and constraints, the target platform, the hard budgets, and the candidate shortlist. Do not include a preferred answer.
+
+### Process
+
+1. The panelists negotiate the pros, cons, failure modes, and long-term trade-offs of the candidate languages and stacks against the project's actual Stage 1 requirements and constraints. No dogma and no popularity contest.
+2. Eliminate any candidate that fails a hard real-time, memory, platform, or safety constraint, even if it wins on delivery velocity.
+3. **Quantitative tie-breaker:** if two contenders remain close after negotiation, run a small, time-boxed quantitative benchmark or spike on the project's hardest bottleneck before deciding. Do not decide from synthetic hello-world microbenchmarks. Record measured results with units.
+4. Lock the language or stack only together with the ADR below. A missing ADR blocks the Stage 1 Architecture Freeze for in-scope work.
+
+### Deliverable: concise Architecture Decision Record (ADR)
+
+Save one short ADR in the project repo, for example `docs/adr/0001-language-and-stack.md`, recording:
+
+- The candidate shortlist, and why each candidate was kept or eliminated.
+- The key trade-offs from each of the four lenses.
+- Spike metrics, if a tie-breaker ran: the bottleneck exercised, the setup and time box, and the measured results with units.
+- The chosen language or stack, and why it beat the runner-up.
+- Explicit dissenting concerns, and whether each was accepted as a known risk.
+- Objective revisit triggers: the measurable conditions that would warrant reconsidering the choice.
+
+The ADR records a decision. It is not proof that the software works. Only deterministic checks and end-to-end tests establish that. The software architecture guidance this panel serves is the `systems-and-ai/03` chapter referenced in section 2.
 
 ## 4. Vertically integrated team-structure self-optimization
 

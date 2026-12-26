@@ -49,18 +49,18 @@
     }
   ],
   "counts": {
-    "nodes": 133,
-    "edges": 298,
+    "nodes": 134,
+    "edges": 308,
     "by_relation": {
       "hands_off_to": 72,
-      "constrains": 77,
+      "constrains": 85,
       "requires": 60,
-      "verifies": 39,
+      "verifies": 41,
       "trades_off_against": 17,
       "fails_via": 33
     },
     "by_stage": {
-      "0": 8,
+      "0": 9,
       "1": 12,
       "2": 58,
       "3": 25,
@@ -130,6 +130,18 @@
       "playbooks": []
     },
     {
+      "id": "engineering_mindset",
+      "name": "Engineering mindset and operating maxims",
+      "stage": 0,
+      "kind": "concept",
+      "summary": "Foundational operating rules for every domain: first principles, question requirements, delete before simplify, urgency, negative feedback, truth-seeking, and Any user input is error.",
+      "chapters": [
+        "ENGINEERING_MINDSET.md",
+        "references/ELON_INTERVIEW_CORPUS.md"
+      ],
+      "playbooks": []
+    },
+    {
       "id": "success_metric",
       "name": "Measurable success metric",
       "stage": 0,
@@ -184,7 +196,7 @@
       "name": "System architecture",
       "stage": 1,
       "kind": "artifact",
-      "summary": "The simplest partition of functions, interfaces, and energy or information flows that can meet the metric.",
+      "summary": "The simplest partition of functions, interfaces, and energy or information flows that can meet the metric. Lock the primary programming language and stack at Stage 1 freeze via the Software Language & Stack Arbitration Panel + ADR.",
       "chapters": [
         "hardware/01-first-principles-physics-and-bounds.md",
         "systems-and-ai/03-software-and-embedded-architecture.md",
@@ -604,7 +616,7 @@
       "name": "Real-time firmware",
       "stage": 2,
       "kind": "subdiscipline",
-      "summary": "Timing, interrupts, startup, and bounded behavior on the controller.",
+      "summary": "Timing, interrupts, startup, and bounded behavior on the controller. Target firmware language/RTOS choices require a Stage 1 Software Language & Stack Arbitration Panel + ADR before lock.",
       "chapters": [
         "systems-and-ai/03-software-and-embedded-architecture.md",
         "hardware/04-ee-embedded-sensors-and-actuators.md"
@@ -697,7 +709,7 @@
       "name": "Software architecture",
       "stage": 2,
       "kind": "subdiscipline",
-      "summary": "Minimum viable structure, module boundaries, and the shared core versus each product wedge.",
+      "summary": "Minimum viable structure, module boundaries, and the shared core versus each product wedge. Primary language and runtime choices require a Stage 1 Software Language & Stack Arbitration Panel + ADR before implementation.",
       "chapters": [
         "systems-and-ai/03-software-and-embedded-architecture.md"
       ],
@@ -3509,6 +3521,66 @@
       "rel": "hands_off_to",
       "to": "customer_delight",
       "note": "Effortless, frustration-free unboxing and clear safety guidance turn first setup into customer delight."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "gestalt",
+      "note": "Mindset constrains how the problem gestalt is framed: question the premise before accepting the stated solution."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "requirements",
+      "note": "Question requirements and make them less dumb before design."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "physics_floor",
+      "note": "Physics is the law; everything else is a recommendation."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "ux",
+      "note": "Any user input is error: remove user actions the product can do itself."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "cost_target",
+      "note": "Compare cost with the raw-material floor and delete before optimizing."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "dfm",
+      "note": "Delete parts and process steps before designing the manufacturing process around them."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "manufacturing",
+      "note": "Manufacturing is the machine that makes the machine, and it is harder than the prototype."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "user_manual_and_qsg",
+      "note": "Pre-Documentation Elimination Gate: remove user input before documenting what remains."
+    },
+    {
+      "from": "test_to_failure",
+      "rel": "verifies",
+      "to": "engineering_mindset",
+      "note": "A test to failure checks whether the mindset claims survive physical reality."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "verifies",
+      "to": "engineering_mindset",
+      "note": "Proof of reality checks that the mindset produced a working result, not only a document."
     }
   ]
 }

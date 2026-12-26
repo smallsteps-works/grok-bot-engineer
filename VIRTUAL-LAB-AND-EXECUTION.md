@@ -14,6 +14,8 @@ Do not spend money on prints, coupons, instruments, or parts without approval. F
 
 ## When to open this file
 
+Before opening a virtual lab, apply the mindset gate in [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md): question the requirement, delete the unnecessary part or process, and treat **Any user input is error** before adding a user step.
+
 - The team is stuck on a goal, or two designs both look plausible and the deciding variable is unknown.
 - A design space is sensitive: a small change in a dimension, load, temperature, friction, or cost flips pass to fail.
 - A parametric CAD script, physics script, or BOM is about to change.

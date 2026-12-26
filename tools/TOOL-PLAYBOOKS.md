@@ -535,6 +535,55 @@ Gotchas:
 - coilEM 0.6.2 is a developer preview. Re-read `coilem solve --help` after an upgrade.
 - A solved field is a model, not a dyno measurement.
 
+## 11. NVIDIA Warp (CPU-first differentiable kernels)
+
+Use this when a project needs a custom, batched, or differentiable physics/geometry kernel (particle systems, contact or spring models, parameter gradients for optimization) and a ready simulator is not the right fit. Warp is a kernel framework, not a simulator. For robot contact dynamics, start from MuJoCo and treat Warp/MuJoCo Warp as candidates pending the queued competitive benchmark.
+
+```bash
+python3 -m venv .venv-warp && . .venv-warp/bin/activate
+pip install warp-lang          # warp-lang 1.20.1 needs Python >= 3.11
+python -c "import warp as wp; wp.init(); print(wp.__version__, wp.get_devices())"
+```
+
+CPU-first pattern (run headless; check every result against an analytical formula):
+
+```python
+import warp as wp
+
+wp.init()
+print(wp.get_devices(), wp.get_cuda_devices())   # CPU-only host: ['cpu'], []
+
+@wp.kernel
+def spring_step(x: wp.array(dtype=float), v: wp.array(dtype=float),
+                k: float, m: float, dt: float):
+    i = wp.tid()
+    v[i] = v[i] + (-k / m * x[i]) * dt      # semi-implicit Euler
+    x[i] = x[i] + v[i] * dt
+
+x = wp.array([0.01], dtype=float, device="cpu")
+v = wp.zeros(1, dtype=float, device="cpu")
+wp.launch(spring_step, dim=1, inputs=[x, v, 200.0, 0.5, 1.5707963e-5], device="cpu")
+wp.synchronize_device("cpu")
+```
+
+Verified on warp-lang 1.20.1, Python 3.13.5, NumPy 2.5.5, CPU-only Linux x86-64 (8 cores, no NVIDIA driver, no CUDA device):
+
+- Devices reported: `['cpu']`, CUDA devices `[]`. Startup prints `Warp CUDA warning: Could not find or load the NVIDIA CUDA driver. GPU execution will not be available.` and `CUDA driver not available`. This warning is expected on a CPU-only host.
+- Spring-mass (m = 0.5 kg, k = 200 N/m, x0 = 0.01 m, 20,000 semi-implicit Euler steps = one period): x = 0.0100000016 m vs analytical 0.01 m; energy drift 3.3e-7 relative.
+- Free fall, 1,000,000 particles, 1,000 steps of 1 ms: z = -4.90822077 m vs the exact semi-implicit-Euler result -4.908228325 m (max error 7.6e-6 m, float32 rounding); continuous -0.5·g·t² = -4.903325 m. Throughput about 1.3–1.5 ms per step for 1M particles on CPU.
+- Gradient: `wp.Tape` gave dE/dk = 4.99999987e-05 for E = 0.5·k·x², vs analytical 0.5·x0² = 5e-05.
+- Timing: first launch of a kernel compiles it (about 1.9 s for the spring kernel, 0.23–0.28 s for the others). A later process loads the cached kernel in about 2 ms. Whole smoke script about 2.1–2.3 s warm. Peak memory about 206 MB.
+- `wp.get_device("cuda:0")` on this host raises `ValueError: Invalid device identifier: cuda:0`. Catch it and fall back to `"cpu"`.
+- `import warp.fem` succeeded on CPU; FEM accuracy was not tested.
+
+Gotchas:
+
+- **Kernel cache:** compiled kernels are cached per Warp version (default under the user cache directory; override with `WARP_CACHE_PATH`). Budget the first-compile latency in CI, and do not count it as simulation time.
+- **float32 by default:** `float` and `wp.vec3` are single precision. Use `wp.float64` / `wp.vec3d` when a tolerance check needs more digits, and compare against the discrete scheme actually integrated, not only the continuous formula.
+- **Device choice:** pass `device="cpu"` explicitly on hosts without an NVIDIA GPU. GPU performance claims from posts or vendors are unverified here.
+- **License:** Warp is Apache-2.0, but the wheel bundles third-party components (CUDA runtime pieces, LLVM, and others) under their own licenses listed in the package.
+- A Warp result is a model. Calibrate contact, friction, and damping against a physical measurement before trusting it (sim-to-real gate).
+
 ## After a failure
 
 1. Record the command, exit code, and stderr.
