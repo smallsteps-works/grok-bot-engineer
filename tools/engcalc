@@ -1,0 +1,740 @@
+#!/usr/bin/env python3
+"""engcalc - shared engineering calculator for every bot and subagent.
+
+Modes
+  --expr "<expression>"   unit-checked numeric evaluation (pint checks units; Qalculate! qalc cross-checks the number)
+  --sym  "<expression>"   exact symbolic math with SymPy (simplify, solve, diff, integrate, ...)
+  --rss  <val,tol> ...    worst-case and RSS tolerance stack-up (units allowed)
+  --py   "<code or file>" run Python inside the engineering venv
+  --versions              print tool and library versions
+
+Exit codes: 0 ok, 2 usage error, 3 calculation/unit error, 4 cross-check disagreement.
+"""
+import ast
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+VENV_DIR = os.environ.get("ENGCALC_VENV") or os.path.join(HERE, "venv")
+VENV_PY = os.path.join(VENV_DIR, "bin", "python")
+
+# Re-exec into the engineering venv when present so every library is available.
+if os.path.exists(VENV_PY) and os.path.realpath(sys.prefix) != os.path.realpath(VENV_DIR):
+    os.execv(VENV_PY, [VENV_PY, os.path.realpath(__file__)] + sys.argv[1:])
+
+USAGE = __doc__
+
+
+class CalcError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- expressions
+_SUP = {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-"}
+
+
+def normalize(expr):
+    s = expr.strip()
+    s = s.replace("−", "-").replace("–", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
+    s = s.replace("µ", "u").replace("μ", "u").replace("π", "pi")
+    # superscripts: m² -> m**2
+    def sup(m):
+        return "**" + "".join(_SUP[c] for c in m.group(0))
+    s = re.sub("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+", sup, s)
+    s = s.replace("^", "**")
+    return s
+
+
+TOKEN_RE = re.compile(r"""
+    (?P<num>(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?)
+  | (?P<name>[A-Za-z_][A-Za-z_0-9]*)
+  | (?P<op>\*\*|//|[+\-*/%(),])
+  | (?P<ws>\s+)
+""", re.VERBOSE)
+
+
+def tokenize(s):
+    toks, i = [], 0
+    while i < len(s):
+        m = TOKEN_RE.match(s, i)
+        if not m:
+            raise CalcError(f"unexpected character {s[i]!r} in expression")
+        i = m.end()
+        kind = m.lastgroup
+        if kind != "ws":
+            toks.append([kind, m.group(0)])
+    return toks
+
+
+FUNCS = {"sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh",
+         "exp", "log", "ln", "log10", "log2", "abs", "floor", "ceil", "round", "min", "max",
+         "radians", "degrees"}
+
+
+def insert_implicit_mul(toks):
+    out = []
+    for t in toks:
+        if out:
+            p = out[-1]
+            p_ends_value = p[0] in ("num", "name") or p[1] == ")"
+            t_starts_value = t[0] in ("num", "name") or t[1] == "("
+            if p_ends_value and t_starts_value:
+                is_call = p[0] == "name" and t[1] == "("
+                if not is_call:
+                    out.append(["op", "IMPL"])
+        out.append(t)
+    return out
+
+
+def split_conversion(toks):
+    """Split 'expr to unit' / 'expr in unit' / 'expr -> unit'."""
+    for i, t in enumerate(toks):
+        if t[0] == "name" and t[1] == "to" and 0 < i < len(toks) - 1:
+            return toks[:i], toks[i + 1:]
+        if t[1] == "-" and i + 1 < len(toks) and toks[i + 1][1] == ">" and 0 < i < len(toks) - 2:
+            return toks[:i], toks[i + 2:]
+    return toks, None
+
+
+def detokenize(toks):
+    return " ".join(t[1] for t in toks)
+
+
+
+def group_denominators(toks):
+    """Engineers read 'a / 2 s' as 'a / (2 s)'. Group a denominator made of factors joined by implicit multiplication."""
+    def factor_end(i):
+        # optional unary sign
+        if i < len(toks) and toks[i][1] in ("+", "-"):
+            i += 1
+        if i >= len(toks):
+            return i
+        if toks[i][1] == "(":
+            depth = 0
+            while i < len(toks):
+                if toks[i][1] == "(":
+                    depth += 1
+                elif toks[i][1] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        i += 1
+                        break
+                i += 1
+        elif toks[i][0] in ("num", "name"):
+            i += 1
+            # function call
+            if i < len(toks) and toks[i][1] == "(" and toks[i - 1][0] == "name":
+                depth = 0
+                while i < len(toks):
+                    if toks[i][1] == "(":
+                        depth += 1
+                    elif toks[i][1] == ")":
+                        depth -= 1
+                        if depth == 0:
+                            i += 1
+                            break
+                    i += 1
+        else:
+            return i
+        # exponent
+        if i < len(toks) and toks[i][1] == "**":
+            i = factor_end(i + 1)
+        return i
+
+    out = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t[1] == "/" and i + 1 < len(toks):
+            out.append(t)
+            start = i + 1
+            j = factor_end(start)
+            grouped = False
+            while j + 1 < len(toks) and toks[j][1] == "IMPL":
+                j2 = factor_end(j + 1)
+                if j2 == j + 1:
+                    break
+                j = j2
+                grouped = True
+            # '50 mm/s' is a speed: if this denominator already has a unit, keep trailing '/ unit'.
+            def has_unit(seq):
+                return any(t[0] == "name" and t[1] not in FUNCS for t in seq)
+            while (j + 1 < len(toks) and toks[j][1] == "/" and toks[j + 1][0] == "name"
+                   and toks[j + 1][1] not in FUNCS and has_unit(toks[start:j])):
+                j2 = factor_end(j + 1)
+                if j2 == j + 1:
+                    break
+                j = j2
+                grouped = True
+                while j + 1 < len(toks) and toks[j][1] == "IMPL":
+                    j3 = factor_end(j + 1)
+                    if j3 == j + 1:
+                        break
+                    j = j3
+            if grouped:
+                out.append(["op", "("])
+                out.extend(toks[start:j])
+                out.append(["op", ")"])
+            else:
+                out.extend(toks[start:j])
+            i = j
+            continue
+        out.append(t)
+        i += 1
+    return out
+
+
+PY_KEYWORDS = {"in", "is", "as", "or", "and", "not", "if", "else", "for", "lambda", "class", "def", "pass", "with"}
+UNIT_KEYWORD_ALIAS = {"in": "inch"}
+
+
+def pythonize(toks):
+    out = []
+    for t in toks:
+        if t[1] == "IMPL":
+            out.append(["op", "*"])
+        elif t[0] == "name" and t[1] in PY_KEYWORDS:
+            out.append(["name", UNIT_KEYWORD_ALIAS.get(t[1], t[1] + "_")])
+        else:
+            out.append(t)
+    return out
+
+
+# ------------------------------------------------------------- safe evaluator
+_BIN = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b,
+        ast.Div: lambda a, b: a / b, ast.Pow: lambda a, b: a ** b, ast.Mod: lambda a, b: a % b,
+        ast.FloorDiv: lambda a, b: a // b}
+
+
+def safe_eval(src, names):
+    try:
+        tree = ast.parse(src, mode="eval")
+    except SyntaxError as e:
+        raise CalcError(f"syntax error in {src!r}: {e.msg}")
+
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant):
+            if isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+                return n.value
+            raise CalcError(f"unsupported constant {n.value!r}")
+        if isinstance(n, ast.Name):
+            if n.id in names:
+                return names[n.id]
+            raise CalcError(f"unknown name or unit {n.id!r}")
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.UAdd, ast.USub)):
+            v = ev(n.operand)
+            return v if isinstance(n.op, ast.UAdd) else -v
+        if isinstance(n, ast.BinOp) and type(n.op) in _BIN:
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Pow):
+                # fractional powers of units are fine; keep ints exact when possible
+                pass
+            try:
+                if isinstance(n.op, ast.Mult):
+                    if isinstance(a, UnitRef) and isinstance(b, (int, float)):
+                        return b * a
+                    if isinstance(b, UnitRef) and isinstance(a, (int, float)):
+                        return a * b
+                if isinstance(a, UnitRef):
+                    a = a._q()
+                if isinstance(b, UnitRef):
+                    b = b._q()
+                return _BIN[type(n.op)](a, b)
+            except ZeroDivisionError:
+                raise CalcError("division by zero")
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
+            fname = n.func.id
+            if fname not in names or not callable(names[fname]) or n.keywords:
+                raise CalcError(f"unknown or unsupported function {fname!r}")
+            return names[fname](*[ev(a) for a in n.args])
+        raise CalcError(f"unsupported syntax: {type(n).__name__}")
+    result = ev(tree)
+    if isinstance(result, UnitRef):
+        return result._q()
+    return result
+
+
+# ------------------------------------------------------------- unit evaluator
+_UREG = None
+
+
+def ureg():
+    global _UREG
+    if _UREG is None:
+        import pint
+        _UREG = pint.UnitRegistry()
+        try:
+            _UREG.define("um = micrometer")
+        except Exception:
+            pass
+    return _UREG
+
+
+
+class UnitRef:
+    """A bare unit. Multiplying a number by an offset unit (degC) must build Quantity(n, unit), not n * (1 degC)."""
+    def __init__(self, reg, unit):
+        self._reg = reg
+        self._unit = unit
+
+    def _q(self):
+        return self._reg.Quantity(1, self._unit)
+
+    def __mul__(self, other):
+        if isinstance(other, UnitRef):
+            return self._q() * other._q()
+        if isinstance(other, (int, float)):
+            return self._reg.Quantity(other, self._unit)
+        return self._q() * other
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __truediv__(self, other):
+        if isinstance(other, UnitRef):
+            return self._q() / other._q()
+        return self._q() / other
+
+    def __rtruediv__(self, other):
+        if isinstance(other, (int, float)):
+            return other * (self._q() ** -1)
+        return other / self._q()
+
+    def __pow__(self, other):
+        return self._q() ** other
+
+    def __neg__(self):
+        return -self._q()
+
+    def __add__(self, other):
+        return self._q() + (other._q() if isinstance(other, UnitRef) else other)
+
+    def __radd__(self, other):
+        return (other._q() if isinstance(other, UnitRef) else other) + self._q()
+
+    def __sub__(self, other):
+        return self._q() - (other._q() if isinstance(other, UnitRef) else other)
+
+    def __rsub__(self, other):
+        return (other._q() if isinstance(other, UnitRef) else other) - self._q()
+
+
+class NameTable(dict):
+    """Math names/constants plus lazy unit lookup through pint (symbols, aliases, prefixes)."""
+    def __init__(self, base, registry):
+        super().__init__(base)
+        self._reg = registry
+        self._cache = {}
+
+    def _unit(self, key):
+        if key in self._cache:
+            return self._cache[key]
+        val = None
+        if isinstance(key, str) and key.isidentifier():
+            try:
+                val = self._reg.Unit(key)
+            except Exception:
+                val = None
+        self._cache[key] = val
+        return val
+
+    def __contains__(self, key):
+        return super().__contains__(key) or self._unit(key) is not None
+
+    def __getitem__(self, key):
+        if super().__contains__(key):
+            return super().__getitem__(key)
+        u = self._unit(key)
+        if u is None:
+            raise KeyError(key)
+        return UnitRef(self._reg, u)
+
+
+def unit_names():
+    u = ureg()
+    Q = u.Quantity
+
+    def qty(x):
+        return x if isinstance(x, Q) else Q(x)
+
+    def dimless(x, what):
+        x = qty(x)
+        if not x.dimensionless:
+            raise CalcError(f"{what} needs a dimensionless argument, got {x.units:~P}")
+        return float(x.to_base_units().magnitude)
+
+    def angle(x):
+        x = qty(x)
+        unit_txt = str(x.units)
+        if any(k in unit_txt for k in ("degree", "radian", "arcminute", "arcsecond", "turn", "revolution", "grad")):
+            return float(x.to("radian").magnitude)
+        if x.dimensionless:
+            return float(x.magnitude)  # radians
+        raise CalcError(f"angle expected, got {x.units:~P}")
+
+    def mk_trig(f):
+        return lambda x: f(angle(x))
+
+    def mk_inv(f, name):
+        def g(x):
+            return Q(f(dimless(x, name)), "radian")
+        return g
+
+    def sqrt_(x):
+        x = qty(x)
+        try:
+            return x ** 0.5
+        except Exception as e:
+            raise CalcError(f"sqrt failed: {e}")
+
+    def ln_(x):
+        return math.log(dimless(x, "ln"))
+
+    def log_(x, base=None):
+        if base is None:
+            return math.log(dimless(x, "log"))
+        return math.log(dimless(x, "log"), dimless(base, "log"))
+
+    base = {
+        "pi": math.pi, "e": math.e, "tau": 2 * math.pi,
+        "sqrt": sqrt_, "sin": mk_trig(math.sin), "cos": mk_trig(math.cos), "tan": mk_trig(math.tan),
+        "asin": mk_inv(math.asin, "asin"), "acos": mk_inv(math.acos, "acos"), "atan": mk_inv(math.atan, "atan"),
+        "sinh": lambda x: math.sinh(dimless(x, "sinh")), "cosh": lambda x: math.cosh(dimless(x, "cosh")),
+        "tanh": lambda x: math.tanh(dimless(x, "tanh")),
+        "exp": lambda x: math.exp(dimless(x, "exp")), "ln": ln_, "log": log_,
+        "log10": lambda x: math.log10(dimless(x, "log10")), "log2": lambda x: math.log2(dimless(x, "log2")),
+        "abs": lambda x: abs(x),
+        "radians": lambda x: Q(angle(x), "radian"),
+        "degrees": lambda x: Q(math.degrees(angle(x)), "degree"),
+        "min": min, "max": max,
+    }
+    return NameTable(base, u)
+
+def eval_units(expr):
+    """Return (quantity, target_unit_or_None, normalized_expression)."""
+    import pint
+    s = normalize(expr)
+    toks = tokenize(s)
+    body, target = split_conversion(toks)
+    if not body:
+        raise CalcError("empty expression")
+    body = pythonize(group_denominators(insert_implicit_mul(body)))
+    src = detokenize(body)
+    names = unit_names()
+    try:
+        val = safe_eval(src, names)
+    except CalcError:
+        raise
+    except pint.DimensionalityError as e:
+        raise CalcError(f"unit error: {e}")
+    except pint.OffsetUnitCalculusError as e:
+        raise CalcError(f"unit error (offset temperature): {e}. Use absolute temperatures consistently or kelvin.")
+    except Exception as e:
+        msg = str(e)
+        if "offset" in msg.lower() or "Cannot convert" in msg:
+            raise CalcError(f"unit error: {msg}")
+        raise CalcError(f"{type(e).__name__}: {msg}")
+    Q = ureg().Quantity
+    if not isinstance(val, Q):
+        val = Q(val)
+    tgt = None
+    if target is not None:
+        tsrc = detokenize(pythonize(group_denominators(insert_implicit_mul(target))))
+        try:
+            tgt_q = safe_eval(tsrc, names)
+        except Exception as e:
+            raise CalcError(f"bad target unit {tsrc!r}: {e}")
+        if isinstance(tgt_q, UnitRef):
+            pass
+        elif not isinstance(tgt_q, Q):
+            if tgt_q == 1:
+                tgt_q = Q(1)
+            else:
+                raise CalcError(f"bad target unit {tsrc!r}")
+        try:
+            if isinstance(tgt_q, UnitRef):
+                target_units = tgt_q._unit
+            else:
+                target_units = tgt_q.units
+            val = val.to(target_units)
+        except pint.DimensionalityError as e:
+            raise CalcError(f"cannot convert result {val.units:~P} to {tgt_q.units:~P}: incompatible units")
+        except Exception as e:
+            raise CalcError(f"conversion failed: {e}")
+        # scale: 'to 1000 mm' not supported; target must be a unit
+        if not isinstance(tgt_q, UnitRef):
+            try:
+                mag = float(tgt_q.to(tgt_q.units).magnitude)
+            except Exception:
+                mag = 1.0
+            if abs(mag - 1.0) > 1e-12:
+                raise CalcError("target of 'to' must be a unit, not a quantity")
+        tgt = val.units
+    return val, tgt, src
+
+
+def fmt_qty(q):
+    mag = q.magnitude
+    if isinstance(mag, complex):
+        mstr = f"{mag:.10g}"
+    else:
+        m = float(mag)
+        if m == int(m) and abs(m) < 1e15:
+            mstr = str(int(m))
+        else:
+            mstr = f"{m:.10g}"
+    if q.dimensionless and (not q.units or str(q.units) == "dimensionless"):
+        return mstr
+    return f"{mstr} {q.units:~P}"
+
+
+# ---------------------------------------------------------------- qalc check
+_QALC_UNIT_FIX = [
+    (r"\bdegC\b", "celsius"), (r"\bdegF\b", "fahrenheit"), (r"°C", "celsius"), (r"°F", "fahrenheit"),
+]
+
+
+def run_qalc(expr):
+    exe = shutil.which("qalc")
+    if not exe:
+        return None, "qalc not installed"
+    s = expr.strip().replace("^", "^")
+    for pat, rep in _QALC_UNIT_FIX:
+        s = re.sub(pat, rep, s)
+    try:
+        p = subprocess.run([exe, "-t", "-nocurrencies", s], capture_output=True, text=True, timeout=20)
+    except Exception as e:
+        return None, f"qalc failed: {e}"
+    out = (p.stdout + p.stderr).strip()
+    return out, None
+
+
+def parse_qalc_result(out):
+    """Parse qalc terse output into a pint quantity. Returns (quantity or None, reason)."""
+    if out is None:
+        return None, "no output"
+    line = out.strip().splitlines()[-1].strip() if out.strip() else ""
+    line = line.replace("−", "-").replace("\u2212", "-")
+    line = line.replace("·", "*").replace("×", "*")
+    line = re.sub("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+", lambda m: "**" + "".join(_SUP[c] for c in m.group(0)), line)
+    line = line.replace("°", "deg")
+    # qalc prints e.g. '10.013 W', '1.5 m/s', '500 mHz'
+    m = re.match(r"^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*)$", line)
+    if not m:
+        return None, f"unparsed qalc output {line!r}"
+    num, unit = m.group(1), m.group(2).strip()
+    unit = unit.replace("degC", "degC")
+    if unit in ("", "1"):
+        return ureg().Quantity(float(num)), None
+    # qalc unit syntax -> pint: 'm/s' ok, 'kg*m/s^2' ok
+    unit = unit.replace("^", "**")
+    try:
+        uq = ureg().Quantity(float(num)) * ureg().parse_expression(unit.replace(" ", "*"))
+        return uq, None
+    except Exception:
+        try:
+            return ureg().Quantity(float(num), unit), None
+        except Exception as e:
+            return None, f"could not parse qalc unit {unit!r}"
+
+
+def cross_check(expr, pint_val):
+    out, err = run_qalc(expr)
+    if out is None:
+        return "skipped", err
+    qv, perr = parse_qalc_result(out)
+    if qv is None:
+        # qalc leaves incompatible sums unsimplified, e.g. '1 m + 1 s'
+        return "unconfirmed", f"qalc output {out!r}: {perr}"
+    try:
+        a = pint_val.to_base_units()
+        b = qv.to_base_units()
+        if a.dimensionless and b.dimensionless:
+            pass
+        elif a.dimensionality != b.dimensionality:
+            return "disagree", f"qalc gave {out!r} (dimension {b.dimensionality}), pint gave {fmt_qty(pint_val)}"
+        b = b.to(a.units)
+        fa, fb = complex(a.magnitude), complex(b.magnitude)
+        tol = 1e-6 * max(1.0, abs(fa))
+        if abs(fa - fb) <= max(tol, 5e-9 * max(1.0, abs(fa))) or abs(fa - fb) <= 1e-9:
+            return "agree", out
+        # qalc default precision is 10 significant digits
+        if abs(fa - fb) <= 1e-8 * max(1.0, abs(fa)):
+            return "agree", out
+        return "disagree", f"qalc gave {out!r}, pint gave {fmt_qty(pint_val)}"
+    except Exception as e:
+        return "unconfirmed", f"comparison failed ({e}); qalc output {out!r}"
+
+
+def cmd_expr(expr):
+    val, tgt, src = eval_units(expr)
+    status, detail = cross_check(expr, val)
+    print(fmt_qty(val))
+    if status == "agree":
+        print(f"unit-check: pint ok; qalc cross-check: agree ({detail})")
+        return 0
+    if status == "skipped":
+        print(f"unit-check: pint ok; qalc cross-check: skipped ({detail})")
+        return 0
+    if status == "unconfirmed":
+        print(f"unit-check: pint ok; qalc cross-check: unconfirmed ({detail})")
+        return 0
+    print(f"unit-check: DISAGREE: {detail}", file=sys.stderr)
+    return 4
+
+
+# ------------------------------------------------------------------ symbolic
+def cmd_sym(expr, digits=None):
+    import sympy
+    s = normalize(expr)
+    local = {}
+    try:
+        if "=" in s and "==" not in s and not re.search(r"(<=|>=|!=)", s):
+            lhs, rhs = s.split("=", 1)
+            eq = sympy.Eq(sympy.sympify(lhs, locals=local), sympy.sympify(rhs, locals=local))
+            syms = sorted(eq.free_symbols, key=lambda x: x.name)
+            if not syms:
+                print(sympy.simplify(eq.lhs - eq.rhs) == 0)
+                return 0
+            sols = sympy.solve(eq, syms[0] if len(syms) == 1 else syms, dict=False)
+            print(f"solve for {syms[0] if len(syms)==1 else ', '.join(map(str, syms))}: {sols}")
+            return 0
+        val = sympy.sympify(s, locals=local)
+    except Exception as e:
+        raise CalcError(f"could not parse symbolic expression: {e}")
+    if isinstance(val, (list, tuple)):
+        print(val)
+        return 0
+    try:
+        simp = sympy.simplify(val)
+    except Exception:
+        simp = val
+    print(simp)
+    if digits and getattr(simp, "free_symbols", None) == set():
+        print(f"numeric: {sympy.N(simp, digits)}")
+    elif getattr(simp, "free_symbols", None) == set() and simp.is_number:
+        n = sympy.N(simp, 15)
+        if not simp.is_Integer:
+            print(f"numeric: {n}")
+    return 0
+
+
+# ----------------------------------------------------------------------- rss
+def parse_val_tol(item):
+    if "," not in item:
+        raise CalcError(f"expected value,tolerance but got {item!r}")
+    v, t = item.split(",", 1)
+    qv, _, _ = eval_units(v)
+    qt, _, _ = eval_units(t)
+    if float(qt.magnitude) < 0:
+        raise CalcError(f"tolerance must be >= 0: {item!r}")
+    return qv, qt
+
+
+def cmd_rss(items):
+    if not items:
+        raise CalcError("--rss needs at least one value,tolerance pair")
+    pairs = [parse_val_tol(i) for i in items]
+    # choose unit from first dimensioned entry
+    unit = None
+    for qv, qt in pairs:
+        for q in (qv, qt):
+            if not q.dimensionless:
+                unit = q.units
+                break
+        if unit is not None:
+            break
+    vals, tols = [], []
+    for qv, qt in pairs:
+        if unit is None:
+            if not (qv.dimensionless and qt.dimensionless):
+                raise CalcError("mixed units in --rss")
+            vals.append(float(qv.magnitude)); tols.append(float(qt.magnitude))
+        else:
+            try:
+                if qv.dimensionless and float(qv.magnitude) == 0:
+                    vals.append(0.0)
+                else:
+                    vals.append(float(qv.to(unit).magnitude))
+                if qt.dimensionless and float(qt.magnitude) == 0:
+                    tols.append(0.0)
+                else:
+                    tols.append(float(qt.to(unit).magnitude))
+            except Exception:
+                raise CalcError(f"incompatible units in stack: {qv.units:~P} / {qt.units:~P} vs {unit:~P}")
+    nominal = math.fsum(vals)
+    wc = math.fsum(abs(t) for t in tols)
+    rss = math.sqrt(math.fsum(t * t for t in tols))
+    us = "" if unit is None else " " + f"{unit:~P}"
+    def f(x):
+        return f"{x:.10g}"
+    print(f"contributors: {len(pairs)}")
+    print(f"nominal: {f(nominal)}{us}")
+    print(f"worst_case_tol: +/-{f(wc)}{us}   range [{f(nominal - wc)}, {f(nominal + wc)}]{us}")
+    print(f"rss_tol: +/-{f(rss)}{us}   range [{f(nominal - rss)}, {f(nominal + rss)}]{us}")
+    return 0
+
+
+# ------------------------------------------------------------------------ py
+def cmd_py(arg, extra):
+    py_exe = VENV_PY if os.path.exists(VENV_PY) else sys.executable
+    if os.path.isfile(arg):
+        cmd = [py_exe, arg] + extra
+    else:
+        cmd = [py_exe, "-c", arg] + extra
+    p = subprocess.run(cmd)
+    return p.returncode
+
+
+def cmd_versions():
+    import numpy, scipy, sympy, pint, uncertainties, mpmath
+    exe = shutil.which("qalc")
+    qv = "not installed"
+    if exe:
+        qv = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.strip()
+    print(f"qalc: {qv} ({exe})")
+    print(f"python: {sys.version.split()[0]} ({sys.executable})")
+    for n, m in [("numpy", numpy), ("scipy", scipy), ("sympy", sympy), ("pint", pint),
+                 ("uncertainties", uncertainties), ("mpmath", mpmath)]:
+        print(f"{n}: {m.__version__}")
+    return 0
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
+        print(USAGE)
+        return 0 if len(argv) >= 2 else 2
+    mode = argv[1]
+    try:
+        if mode == "--versions":
+            return cmd_versions()
+        if mode == "--expr":
+            if len(argv) != 3:
+                raise CalcError("--expr takes exactly one quoted expression")
+            return cmd_expr(argv[2])
+        if mode == "--sym":
+            if len(argv) < 3:
+                raise CalcError("--sym takes an expression")
+            return cmd_sym(argv[2])
+        if mode == "--rss":
+            return cmd_rss(argv[2:])
+        if mode == "--py":
+            if len(argv) < 3:
+                raise CalcError("--py takes a script or a file path")
+            return cmd_py(argv[2], argv[3:])
+        print(f"unknown option {mode}\n", file=sys.stderr)
+        print(USAGE, file=sys.stderr)
+        return 2
+    except CalcError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
