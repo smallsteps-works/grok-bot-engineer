@@ -48,6 +48,24 @@ After a tool failure, a failed check, a failed physical test, or a result that c
 - Do not paste chapters into the project.
 - Do not treat a review as progress. The output of a review is a decision, a check, or a patch.
 
+## 1a. Weekly cross-domain open-source resource discovery
+
+This sweep is separate from the trigger-gated reviews in section 1 and from the monthly team-structure review in section 4. Those reviews look inward, at a decision or at the team. This one looks outward, for new resources.
+
+Once a week, search X and the public web across all 13 domains in [tools/OPEN-SOURCE-TOOLCHAINS.md](tools/OPEN-SOURCE-TOOLCHAINS.md) for new open-source resources an engineering agent can actually run: CLI, Python, or headless tools, plus datasets, benchmarks, and libraries that close a domain gap.
+
+For each candidate:
+
+1. Confirm it is real, active, and usable without a GUI as the only interface.
+2. Compare it with the atlas and [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md).
+3. Classify it as already included, covered by a better tool already listed, or a genuine addition.
+4. Add only genuine additions, with the invocation and the gotchas found while checking it.
+5. If a public update is warranted, run the privacy, link, ontology, and smoke checks before pushing. Do not post to X without approval.
+
+If nothing is genuinely better, change nothing and stay quiet. Do not report an empty sweep, and do not reload the textbook as part of it.
+
+Do not turn this into a high-frequency poll. Weekly is the cadence. A resource the project owner points at can be checked immediately; it does not wait for the weekly sweep.
+
 ## 2. Specialist depth and cross-discipline awareness
 
 A specialist subagent owns one sub-discipline deeply: mechanical, thermal/materials, electrical, firmware/controls, software, DFM, or regulatory/IP.

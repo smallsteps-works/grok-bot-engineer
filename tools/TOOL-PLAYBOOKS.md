@@ -516,6 +516,25 @@ Gotchas:
 - **Analog SPICE signoff:** never trust a single nominal corner; sweep Process-Voltage-Temperature (PVT) corners and component tolerances.
 - **PCB-to-Enclosure CI:** import `board.step` from `kicad-cli` directly into your CadQuery/FreeCAD enclosure interference check so tall capacitors, USB connectors, and mounting holes cannot collide.
 
+## 10. Electric-motor 2D FEM (coilEM)
+
+Use this when the design question is motor torque, torque ripple, or a 2D magnetic field, and a Linux headless solve is required. Pyleecan remains a broader machine-design framework, but its FEMM magnetostatic coupling is Windows-only and PyPI 1.5.2 requires Python `<3.11`.
+
+```bash
+pip install coilem gmsh
+coilem check design.json
+coilem solve design.json --quality quick --analyses torque --out result.json --progress none
+```
+
+Checked on coilEM 0.6.2 with the bundled LRK 12s14p reference design: `coilem check` exited 0, and `coilem solve --quality quick --analyses torque` exited 0 in about 21 s.
+
+Gotchas:
+
+- Gmsh is required. If Python cannot load Gmsh because `libGLU.so.1` is missing, set `LD_LIBRARY_PATH` to a directory that already contains that library, then retry.
+- On that LRK 12s14p quick solve, weighted-stress average torque was 0.0526 N·m, while the energy and coenergy finite-difference averages in the same result were about -0.0027 N·m. Do not trust one torque method. Compare the methods, and calibrate against a measurement or an independent model before using the number.
+- coilEM 0.6.2 is a developer preview. Re-read `coilem solve --help` after an upgrade.
+- A solved field is a model, not a dyno measurement.
+
 ## After a failure
 
 1. Record the command, exit code, and stderr.
