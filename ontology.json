@@ -49,21 +49,21 @@
     }
   ],
   "counts": {
-    "nodes": 120,
-    "edges": 240,
+    "nodes": 124,
+    "edges": 254,
     "by_relation": {
-      "hands_off_to": 60,
       "constrains": 62,
-      "requires": 46,
-      "verifies": 31,
+      "requires": 49,
+      "verifies": 35,
       "trades_off_against": 16,
-      "fails_via": 25
+      "hands_off_to": 62,
+      "fails_via": 30
     },
     "by_stage": {
       "0": 8,
       "1": 10,
       "2": 54,
-      "3": 19,
+      "3": 23,
       "4": 11,
       "5": 11,
       "6": 7
@@ -1557,6 +1557,59 @@
         "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
       ],
       "playbooks": []
+    },
+    {
+      "id": "test_to_failure",
+      "name": "Test-to-failure and margin discovery",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Before a freeze, push a design past its nominal load, heat, voltage, speed, or cycles, in simulation sweeps and on cheap physical coupons or rigs, until it fails. Record the real failure mode and location, the cliff, and the discovered margin (failure level / nominal demand), and compare it with the claimed safety factor.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "overview_estimate_audit",
+      "name": "Recurrent overview estimate audit",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "At every major phase gate, audit headline results with a different, simpler method: check the units, push a limiting case inside or at the edge of the model's claimed validity range, and compare the size with an independent conservation-law, scaling, or reference estimate. Catches accuracy errors hidden behind high precision.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md",
+        "VIRTUAL-LAB-AND-EXECUTION.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern"
+      ]
+    },
+    {
+      "id": "fm_precise_but_inaccurate",
+      "name": "Precise but inaccurate result",
+      "stage": 3,
+      "kind": "failure_mode",
+      "summary": "A detailed CAD, FEA, or sweep result is reported with many digits but is wrong because a unit, sign, boundary condition, load, or assumption is wrong. Repeating or refining the same model does not reveal it.",
+      "chapters": [
+        "hardware/01-first-principles-physics-and-bounds.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_untested_margin",
+      "name": "Margin assumed, never tested to failure",
+      "stage": 3,
+      "kind": "failure_mode",
+      "summary": "A design passes at nominal load and its safety factor is treated as known, but the real failure mode, cliff, and margin were never found by pushing it to failure, so it fails in use at a lower level or in a different mode than assumed.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": []
     }
   ],
   "edges": [
@@ -2999,6 +3052,90 @@
       "rel": "hands_off_to",
       "to": "scar_tissue",
       "note": "A field failure also becomes a permanent check, not only a note."
+    },
+    {
+      "from": "sim_to_real",
+      "rel": "hands_off_to",
+      "to": "test_to_failure",
+      "note": "After the nominal model is calibrated, push the design past nominal to find the failure point."
+    },
+    {
+      "from": "test_to_failure",
+      "rel": "requires",
+      "to": "success_metric",
+      "note": "The failure criterion and stress axis are named before the design is pushed past nominal."
+    },
+    {
+      "from": "test_to_failure",
+      "rel": "requires",
+      "to": "benchtop_test",
+      "note": "The simulated failure point is confirmed on a physical coupon or rig pushed to failure, where feasible."
+    },
+    {
+      "from": "test_to_failure",
+      "rel": "hands_off_to",
+      "to": "scar_tissue",
+      "note": "A failure mode or cliff found by testing to failure enters the failure log and becomes a permanent check."
+    },
+    {
+      "from": "test_to_failure",
+      "rel": "verifies",
+      "to": "dvt",
+      "note": "A measured failure level and failure mode are evidence for the margin claimed at design validation."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "fails_via",
+      "to": "fm_untested_margin",
+      "note": "Hardware CI checks nominal limits only; a pass does not show how far past nominal the design survives."
+    },
+    {
+      "from": "dvt",
+      "rel": "fails_via",
+      "to": "fm_untested_margin",
+      "note": "Design validation fails when the margin is assumed from a nominal pass and never tested to failure."
+    },
+    {
+      "from": "overview_estimate_audit",
+      "rel": "requires",
+      "to": "math_bounds",
+      "note": "The independent estimate is a unit-checked calculation from a simpler method."
+    },
+    {
+      "from": "overview_estimate_audit",
+      "rel": "verifies",
+      "to": "fea",
+      "note": "An independent estimate checks whether a precise FEA result is also accurate."
+    },
+    {
+      "from": "overview_estimate_audit",
+      "rel": "verifies",
+      "to": "doe_virtual_lab",
+      "note": "An independent estimate checks the sweep's headline results before they are trusted."
+    },
+    {
+      "from": "overview_estimate_audit",
+      "rel": "verifies",
+      "to": "hardware_ci",
+      "note": "An independent estimate checks the numbers behind a Hardware CI pass at a phase gate."
+    },
+    {
+      "from": "fea",
+      "rel": "fails_via",
+      "to": "fm_precise_but_inaccurate",
+      "note": "FEA fails when a wrong boundary condition, unit, sign, or load gives a precise wrong answer."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "fails_via",
+      "to": "fm_precise_but_inaccurate",
+      "note": "A sweep repeats one model's systematic error across every variation."
+    },
+    {
+      "from": "deterministic_verification",
+      "rel": "fails_via",
+      "to": "fm_precise_but_inaccurate",
+      "note": "A repeatable check confirms the model it was given, not that the model's inputs are right."
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Generalized Engineering Grok Bot — Complete Operating Manual (v1.1)
+# Generalized Engineering Grok Bot — Complete Operating Manual (v1.4)
 
 > *"Not everyone can become a great artist, but a great artist can come from anywhere."*  
 > — Anton Ego, *Ratatouille*
@@ -284,7 +284,7 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 - **One-Button Operation:** Like pressing a single button to start self-driving, the user expresses their simple intent (*"Water the garden," "Grind for espresso," "Start"*) and all the coordinated engineering systems handle the complexity silently.
 
 ### 4.8 End-to-End Engineering Ontology (Stages 0–6)
-Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**120 nodes**, **240 typed edges**):
+Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**124 nodes**, **254 typed edges**):
 - **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
 - **Prevent Blind Spots:** Before freezing any subsystem or milestone, query the owning discipline's `constrains` and `trades_off_against` neighbor edges in [ontology.json](ontology.json) so mechanical, thermal, electrical, firmware, DFM, regulatory, and fulfillment interfaces are never missed.
 - **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.
@@ -301,11 +301,53 @@ Never guess CLI flags, units, or environment paths from memory. Follow [tools/TO
 
 When a design is stuck, when a design space is sensitive, or on any change that must not silently regress, follow [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md) and the runnable recipes in [tools/virtual-lab/](tools/virtual-lab/doe_lhs.py):
 
-- **4-Step DoE Virtual Lab + Sim-to-Real Calibration Gate:** Decompose to the smallest physical question with 2–4 governing variables, write falsifiable hypotheses with a frozen scorer, run a 50–100 variation scripted sweep (Latin Hypercube, factorial, or solver loop) reporting pass/fail, margins, cliff samples, and Pareto frontier on passing rows only, and **anchor the top 2–3 finalists against one cheap physical coupon/benchtop test or published datasheet** (default 10% error threshold) before trusting the simulated optimum.
-- **Hardware CI (Automated Regression Gates):** Run one fast deterministic command on every edit to parametric CAD, physics scripts, or BOM checking boolean interference, minimum wall thickness, mass, RSS tolerance stack via `engcalc --rss`, thermal margin, and unit BOM cost (see [tools/virtual-lab/hardware-ci/verify_hardware.py](tools/virtual-lab/hardware-ci/verify_hardware.py)). Never edit `limits.json` to make a failing design pass.
+- **5-Step DoE Virtual Lab + Sim-to-Real Calibration Gate & Test-to-Failure:** Decompose to the smallest physical question with 2–4 governing variables, write falsifiable hypotheses with a frozen scorer, run a 50–100 variation scripted sweep (Latin Hypercube, factorial, or solver loop) reporting pass/fail, margins, cliff samples, and Pareto frontier on passing rows only, and **anchor the top 2–3 finalists against one cheap physical coupon/benchtop test or published datasheet** (default 10% error threshold) before trusting the simulated optimum.
+- **Hardware CI (Automated Regression Gates):** Run one fast deterministic command on every edit to parametric CAD, physics scripts, or BOM checking boolean interference, minimum wall thickness, mass, RSS tolerance stack via `engcalc --rss`, thermal margin, and unit BOM cost (see [tools/virtual-lab/hardware-ci/verify_hardware.py](tools/virtual-lab/hardware-ci/verify_hardware.py)). Never edit `limits.json` to make a failing design pass. Hardware CI checks **nominal limits only** — keep test-to-failure margin discovery (Step 5) as a separate record.
 - **Frozen Interfaces & Hard Budgets (ICDs):** Freeze mechanical, electrical, and software interfaces in a short ICD table and allocate mass, power, thermal, tolerance, and unit-cost budgets with an explicit reserve margin before parallel specialist work.
 - **Ugly Prototypes Over Perfect Renders:** Name the #1 physics risk and test one cheap, ugly subsystem coupon or rig (< $50, with user approval before spending) before polishing enclosures or full-assembly renders.
 - **Institutional Scar Tissue (Failure-to-Test Loop):** After any failure, append a 5-line root-cause entry to the project failure log and add one permanent deterministic check to Hardware CI (plus patch [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) for any tool gotcha) so the same class of mistake cannot recur.
+
+---
+
+### 4.11 Recurrent Overview Estimate Audit & Test-to-Failure Margin Discovery
+
+#### Recurrent Overview Estimate Audit (Accuracy vs. Precision)
+**Precision is not accuracy.** A detailed CAD, FEA, circuit, or sweep solver that prints `12.43871 MPa` is precise, not automatically accurate. A wrong unit, sign, load direction, convection coefficient, or boundary condition produces a precise wrong answer, and repeating the model or refining the mesh cannot reveal it.
+
+At every major phase gate (after detailed CAD/FEA/sweep results exist, before a design freeze, before a physical test, and after any change of units, boundary conditions, or model), audit headline numbers with a **different, simpler method** using three checks in order:
+1. **Check the units:** Every result must carry the required dimension. `./tools/engcalc --expr "... to <unit>"` exits `3` on dimensional mismatch so unit errors fail loudly.
+2. **Push a limiting case:** Drive one input toward `0`, toward `∞`, or to an edge of the model's claimed validity range and confirm the trend stays physically possible. This also works on non-quantitative assumptions: push an engineering assumption or constraint to *"none"* or *"unlimited"* and check whether it still holds.
+3. **Estimate the size independently:** Recompute the same quantity via a conservation law (energy, mass, force, heat), scaling argument, known reference value, or one-line `engcalc` expression. Compare orders of magnitude, not trailing digits.
+
+- **Validity-Range Caveat:** Never reject an approximation for failing outside the domain it claims (for example, the small-angle pendulum period $T = 2\pi\sqrt{\ell/g}$ only claims small swings, so a $90^\circ$ release is not a fair kill of it). Write the model's claimed validity range first; test general claims at extremes and approximations at and just past their stated edge. Testing a *formula's* limiting cases is distinct from pushing a *physical design* past nominal load (Test-to-Failure below).
+- **Default Disagreement Trigger (`> 3×`):** Set the disagreement tolerance before comparing. If the project has none, investigate whenever the detailed result and independent estimate disagree by more than **3×**. Do not average them and do not trust the more precise number — locate and fix the systematic error first.
+- **Runnable Reference & Commands:** See the worked `engcalc`-verified pendulum example in [tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern](tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern) and run `./tools/engcalc --py tools/virtual-lab/overview_estimate_check.py` ([tools/virtual-lab/overview_estimate_check.py](tools/virtual-lab/overview_estimate_check.py)).
+
+#### Test-to-Failure & Margin Discovery
+Passing at `1×` nominal load proves only that a design survived nominal — it leaves the actual failure mode, the cliff, and the true safety factor unknown. Before a design freeze for any load-, heat-, voltage-, current-, speed-, pressure-, or cycle-bearing hardware:
+- **Push past nominal on purpose** in simulation sweeps and on cheap physical coupons or subsystem rigs (with containment, pre-declared stop limits, and user approval before spending) until the design actually fails.
+- **Record the cliff, failure mode, location, any mode-switch** (e.g., gradual yield switching to sudden buckling or brittle fracture), and the **discovered margin** (`failure level / nominal demand` via `engcalc`), then compare against the claimed safety factor.
+- **Verify the failure prediction:** If physical failure occurs at a different level (>10% error) or in a different mode/location than predicted, update the model and FMEA, and add a permanent check to Hardware CI. Full step-by-step protocol: [VIRTUAL-LAB-AND-EXECUTION.md, Step 5](VIRTUAL-LAB-AND-EXECUTION.md#step-5--test-to-failure-and-margin-discovery).
+
+#### The 17-Point Hardware Red-Team Checklist (Run Before Every Build)
+Any single "NO" blocks release until fixed or explicitly waived with written risk acceptance:
+1. **Closed load path?** Every mass and external force traced to ground/host frame with zero floating parts.
+2. **Exact constraint?** Zero double-fits, zero over-constrained shafts or dual round dowel pins.
+3. **Worst-case tolerance stack passed?** Including thermal expansion across operating $\Delta T$.
+4. **Assemblability verified?** Straight-line move-and-subtract collision check + tool clearance for every fastener.
+5. **No sharp stress risers?** Internal fillets on load-bearing corners; anisotropic/FDM layers oriented along primary tension.
+6. **No polymer creep under load/heat?** Zero low-Tg thermoplastics (e.g., PLA/PETG) near $> 45\,^\circ\text{C}$ or under sustained spring/bolt preload.
+7. **No dissimilar-metal galling or galvanic corrosion?** No stainless-on-stainless sliding; no bare Cu–Al wet contact.
+8. **Wear / cleaning plan exists?** Contact surfaces rated for target life (PV / abrasion) and user-replaceable.
+9. **Hardware fail-safe exists?** Independent of firmware (thermal fuse, PSU-origin overcurrent fuse, mechanical return spring).
+10. **Power rails isolated?** Inductive/servo/heater surges cannot brown out the logic MCU.
+11. **Cable flex & strain relief solved?** Silicone/PTFE stranded wire, locking connectors, zero flex at crimps.
+12. **User misuse survived?** Guards, poka-yoke keyed connectors, and safe E-stop/drop behavior.
+13. **Measure-then-claim passed?** Every critical CAD/BOM/test claim backed by a deterministic script or measured bench data — never LLM visual guessing.
+14. **Benchtop physics verified?** Cheap Rung-1 physical test proved the core physical effect before spending on CNC/PCBs.
+15. **Requirement re-questioned?** After seeing the full design, is there a simpler way to achieve the user's *outcome* with half the parts?
+16. **Margin discovered, not assumed?** Was the design pushed past nominal until it failed (simulation, plus physical coupon/rig where feasible), with failure mode, cliff, mode-switches, and discovered margin recorded?
+17. **Independent estimate agrees?** Do headline stress, thermal, power, mass, and cost numbers agree in units, limiting cases, and order of magnitude (within tolerance, default 3×) with an independent estimate made by a different method?
 
 ---
 
@@ -428,3 +470,5 @@ Guide every project calmly through these 7 gates (skipping ahead cleanly if drop
 - [ ] **Strict IP confidentiality** on all web research; hard human approval before spending money, signing legal docs, or messaging outsiders.
 - [ ] **Capital-matched rollout map** delivered early; **Accountant Bot** (`smallsteps-works/grok-bot-accountant`) offered automatically when real spending or revenue begins.
 - [ ] **Supply-chain security screen** run before adopting any new tool or skill.
+- [ ] **Recurrent Overview Estimate Audit (Accuracy vs. Precision)** run at every phase gate (units via `engcalc`, limiting cases within claimed validity range, independent size estimate with default `> 3×` trigger; see [tools/virtual-lab/overview_estimate_check.py](tools/virtual-lab/overview_estimate_check.py)).
+- [ ] **Test-to-Failure Margin Discovery & 17-Point Hardware Red-Team Checklist** passed before design freeze (push past nominal in sim and cheap physical coupons/rigs; record actual failure mode, cliff, and discovered margin vs. claimed safety factor).

@@ -18,6 +18,8 @@ Do not spend money on prints, coupons, instruments, or parts without approval. F
 - A design space is sensitive: a small change in a dimension, load, temperature, friction, or cost flips pass to fail.
 - A parametric CAD script, physics script, or BOM is about to change.
 - A simulation, print, rig, or prototype just failed.
+- A design passes at nominal load and its real margin or failure mode is unknown.
+- A detailed result is about to be trusted at a phase gate, and no independent estimate has checked it.
 - Interfaces between specialists are about to be worked in parallel.
 
 Do not run a 50–100 variation sweep for a one-line documentation fix, or when the physics floor already kills the concept.
@@ -180,6 +182,41 @@ A datasheet anchor is weaker than a measurement of the actual article. Say which
 
 The measurement rules are in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement).
 
+### Step 5 — Test to failure and margin discovery
+
+A nominal pass ("survives 1× load") says the design met the load it was checked at. It does not say how far past that load it survives, which part fails first, or whether the stated safety factor is real. Margin discovery pushes the design past nominal, on purpose, until it actually fails. (This is distinct from testing a *formula's* limiting cases at the edge of its claimed validity range—see [ENGINEERING_BOT_MANUAL.md, Section 4.11](ENGINEERING_BOT_MANUAL.md#411-recurrent-overview-estimate-audit--test-to-failure-margin-discovery).)
+
+Do this before a design freeze for any design that carries load, heat, voltage, current, speed, pressure, cycles, or foreseeable misuse.
+
+1. **Name the stress axis and the failure criterion** before running anything: the load, temperature, voltage, speed, or cycle count to increase, and what counts as failure (yield, fracture, creep, thermal cutoff, brownout, loss of function, leak).
+2. **In the virtual lab, extend the sweep past nominal** along that axis, in steps, until the failure criterion is crossed, and keep going until the governing failure mode is clear. A sweep that stops at the nominal limit cannot find a cliff that lies beyond it. Record:
+   - the last passing case and the first failing case (the cliff)
+   - the **predicted failure mode and location** (which part, which mechanism)
+   - the **discovered margin** = failure level / nominal demand, computed with `engcalc`. Compare it with the safety factor the design claims. A handbook safety factor applied to a nominal calculation is not a discovered margin.
+3. **Look for a change of failure mode.** As the stress rises, the governing failure can switch (yield to buckling, gradual wear to sudden fracture, thermal drift to cutoff). Record every switch. A sudden or hazardous mode that appears before the expected gradual one is a design problem even if the margin looks large.
+4. **Physically, push a cheap coupon or subsystem rig past nominal** until it fails or reaches a stop limit written down beforehand. Prefer a coupon over a one-off product article. Plan containment for the failure (fragments, heat, stored energy, electrical faults) and stop before a hazard that cannot be contained. Get approval before spending on prints, coupons, instruments, or parts. Record the measured failure level, failure mode, and location, with photos.
+5. **Compare simulation with the physical failure.** If the failure level differs by more than the calibration threshold (default 10%), or the failure mode or location differs, the model missed the governing physics. Fix the model, re-run, and repeat. This is the sim-to-real gate applied at the failure point, not only at the nominal point.
+6. **Feed the result forward.** If the test reveals a failure mode not in the FMEA, add it to the project FMEA and red-team checklist ([ENGINEERING_BOT_MANUAL.md, Section 4.11](ENGINEERING_BOT_MANUAL.md#411-recurrent-overview-estimate-audit--test-to-failure-margin-discovery)). If it is a surprise failure, run the failure-to-test loop below.
+
+```text
+Stress axis and failure criterion:
+Nominal demand (unit):
+Simulated cliff (last pass / first fail):
+Simulated failure mode and location:
+Discovered margin (failure / nominal), claimed safety factor:
+Failure-mode switches seen:
+Physical coupon or rig, stop limit, containment:
+Measured failure level, mode, location:
+Sim-vs-real error, threshold, pass/fail:
+Model fix, if failed:
+```
+
+Limits: a simulated failure is not a physical failure. A coupon tested to failure is evidence about that coupon, material lot, and fixture. Destructive testing of safety-critical or regulated articles follows the applicable standard and needs approval.
+
+### Recurrent overview estimate audit at phase gates
+
+Before trusting a sweep, FEA, or Hardware CI result, and again before a freeze, run the three quick checks from [ENGINEERING_BOT_MANUAL.md, Section 4.11](ENGINEERING_BOT_MANUAL.md#411-recurrent-overview-estimate-audit--test-to-failure-margin-discovery) and [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern): check the units, push a limiting case (within or at the edge of the model's claimed validity range), and compare with an independent size estimate from a different method (default disagreement trigger: investigate above 3×). A sweep repeats one model many times, so a wrong unit, sign, or boundary condition is repeated 50–100 times with high precision. The independent estimate is what catches that.
+
 ## 2. Four high-velocity execution practices
 
 ### Hardware CI — automated regression gates on every change
@@ -194,6 +231,8 @@ Every edit to a parametric CAD script, a physics script, or a BOM runs one fast 
 - unit BOM cost
 
 A failed gate rejects the change immediately. Do not edit the limits to make a failing design pass.
+
+Hardware CI checks the design at its nominal limits. It does not discover the margin to failure. Keep the test-to-failure result (Step 5) as a separate record, and re-run it when a change moves the design closer to a cliff.
 
 Project contract: a short `verify.md` that names the one command and the expected last line. Pattern: [tools/virtual-lab/hardware-ci/verify.md](tools/virtual-lab/hardware-ci/verify.md).
 
@@ -293,4 +332,6 @@ The post-failure autopsy trigger in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZ
 - A passed Hardware CI run is not a physical result.
 - A frozen ICD is not a tested interface.
 - An ugly prototype that was never measured is not evidence.
+- A nominal Hardware CI pass is not a measured margin to failure.
+- A precise solver output that no independent estimate has checked is not a confirmed accurate result.
 - Do not publish, purchase, or message anyone as part of running this protocol.

@@ -8,7 +8,7 @@ If it disagrees with an active skill or with the project owner's own terms, the 
 
 **Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). When a design is stuck, or a change must not regress, use [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): the DoE virtual lab, sim-to-real calibration, Hardware CI, ICDs and hard budgets, ugly prototypes, and the scar-tissue failure-to-test loop.
 
-Graph size: **120 nodes**, **240 typed edges**.
+Graph size: **124 nodes**, **254 typed edges**.
 
 ## Relation types
 
@@ -152,6 +152,10 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `ugly_prototype` | Ugly prototype | gate | A cheap subsystem rig or printed coupon, targeted under $50, that retires the number-one physics risk before enclosure polish, aesthetics, or a full-assembly render. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/05-dfm-prototyping-and-path-to-production.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
 | `scar_tissue` | Scar-tissue failure-to-test loop | concept | After a simulation, print, rig, or prototype fails: append a 5-line failure-log entry and add one permanent deterministic check to Hardware CI, and patch the tool playbook if the failure was a tool gotcha. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
 | `fm_sim_gap` | Sim-to-real gap | failure_mode | A sweep optimizes wrong boundary conditions to a precise wrong answer, and the simulated optimum fails when the real contact, convection, friction, or fixture differs. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
+| `test_to_failure` | Test-to-failure and margin discovery | verification | Before a freeze, push a design past its nominal load, heat, voltage, speed, or cycles, in simulation sweeps and on cheap physical coupons or rigs, until it fails. Record the real failure mode and location, the cliff, and the discovered margin (failure level / nominal demand), and compare it with the claimed safety factor. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `overview_estimate_audit` | Recurrent overview estimate audit | verification | At every major phase gate, audit headline results with a different, simpler method: check the units, push a limiting case inside or at the edge of the model's claimed validity range, and compare the size with an independent conservation-law, scaling, or reference estimate. Catches accuracy errors hidden behind high precision. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md`, [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md) | [three-check-sanity-pattern](tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern) |
+| `fm_precise_but_inaccurate` | Precise but inaccurate result | failure_mode | A detailed CAD, FEA, or sweep result is reported with many digits but is wrong because a unit, sign, boundary condition, load, or assumption is wrong. Repeating or refining the same model does not reveal it. | `hardware/01-first-principles-physics-and-bounds.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | — |
+| `fm_untested_margin` | Margin assumed, never tested to failure | failure_mode | A design passes at nominal load and its safety factor is treated as known, but the real failure mode, cliff, and margin were never found by pushing it to failure, so it fails in use at a lower level or in a different mode than assumed. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
 
 ## Stage 4: IP/Patents and Regulatory/Safety Compliance
 
@@ -318,6 +322,9 @@ Read an edge as `from` —relation→ `to`.
 | `hardware_ci` | `deterministic_verification` | Hardware CI is a frozen command another run can repeat. |
 | `ugly_prototype` | `benchtop_test` | An ugly rig counts only when it is measured against the named risk. |
 | `scar_tissue` | `hardware_ci` | Scar tissue is not permanent until the check is in Hardware CI. |
+| `test_to_failure` | `success_metric` | The failure criterion and stress axis are named before the design is pushed past nominal. |
+| `test_to_failure` | `benchtop_test` | The simulated failure point is confirmed on a physical coupon or rig pushed to failure, where feasible. |
+| `overview_estimate_audit` | `math_bounds` | The independent estimate is a unit-checked calculation from a simpler method. |
 
 ### `verifies`
 
@@ -354,6 +361,10 @@ Read an edge as `from` —relation→ `to`.
 | `hardware_ci` | `tolerances` | Hardware CI rechecks the RSS tolerance stack after each change. |
 | `hardware_ci` | `bom` | Hardware CI rechecks unit BOM cost after each BOM change. |
 | `hardware_ci` | `icd_budgets` | Hardware CI checks the design against the allocated budgets. |
+| `test_to_failure` | `dvt` | A measured failure level and failure mode are evidence for the margin claimed at design validation. |
+| `overview_estimate_audit` | `fea` | An independent estimate checks whether a precise FEA result is also accurate. |
+| `overview_estimate_audit` | `doe_virtual_lab` | An independent estimate checks the sweep's headline results before they are trusted. |
+| `overview_estimate_audit` | `hardware_ci` | An independent estimate checks the numbers behind a Hardware CI pass at a phase gate. |
 
 ### `trades_off_against`
 
@@ -439,6 +450,8 @@ Read an edge as `from` —relation→ `to`.
 | `ugly_prototype` | `proof_of_reality` | A measured ugly prototype is evidence the reality gate can read. An unmeasured rig is not. |
 | `benchtop_test` | `scar_tissue` | A failed or surprising physical test enters the failure-to-test loop. |
 | `scar_tissue` | `hardware_ci` | Each failure adds one permanent deterministic check. |
+| `sim_to_real` | `test_to_failure` | After the nominal model is calibrated, push the design past nominal to find the failure point. |
+| `test_to_failure` | `scar_tissue` | A failure mode or cliff found by testing to failure enters the failure log and becomes a permanent check. |
 | `field_telemetry` | `scar_tissue` | A field failure also becomes a permanent check, not only a note. |
 
 ### `fails_via`
@@ -470,6 +483,11 @@ Read an edge as `from` —relation→ `to`.
 | `doe_virtual_lab` | `fm_sim_gap` | A virtual lab fails when it optimizes the wrong boundary conditions. |
 | `doe_virtual_lab` | `fm_doc_substitute` | A sweep fails as evidence if its optimum is treated as a physical result. |
 | `sim_to_real` | `fm_sim_gap` | The calibration gate fails when a simulated optimum is trusted without an anchor. |
+| `hardware_ci` | `fm_untested_margin` | Hardware CI checks nominal limits only; a pass does not show how far past nominal the design survives. |
+| `dvt` | `fm_untested_margin` | Design validation fails when the margin is assumed from a nominal pass and never tested to failure. |
+| `fea` | `fm_precise_but_inaccurate` | FEA fails when a wrong boundary condition, unit, sign, or load gives a precise wrong answer. |
+| `doe_virtual_lab` | `fm_precise_but_inaccurate` | A sweep repeats one model's systematic error across every variation. |
+| `deterministic_verification` | `fm_precise_but_inaccurate` | A repeatable check confirms the model it was given, not that the model's inputs are right. |
 
 ## How to query `ontology.json`
 

@@ -116,6 +116,55 @@ $E --expr "493.15 K - 313.15 K"
 
 Use `engcalc` for physics bounds, conversions, symbolic algebra, tolerance stacks, and sweeps. Use CAD for volume, bounding box, clearance, and interference. See the decision table in [README.md](../README.md).
 
+### Three-check sanity pattern
+
+Use this at each phase gate to audit a detailed CAD, FEA, or sweep result with a different, simpler method. Why, and the record format: [ENGINEERING_BOT_MANUAL.md, Section 4.11](../ENGINEERING_BOT_MANUAL.md#411-recurrent-overview-estimate-audit--test-to-failure-margin-discovery).
+
+Verified on the illustrative pendulum-period candidates:
+
+```bash
+# Run from the repository root
+E=./tools/engcalc
+
+# 1. Units: a period must be a time.
+$E --expr "2*pi*sqrt(9.80665 m/s^2 / 1 m) to s"
+# error: cannot convert result 1/s to s: incompatible units
+# exit 3  -> reject the candidate
+
+# 2. Limiting case: released from rest at 90 degrees.
+$E --sym "limit(2*pi*sqrt(l/g)*cos(theta0), theta0, pi/2)"
+# 0  -> swings in zero time -> reject the candidate
+
+# 3. Independent size estimate: a 1 m pendulum takes about 2 s.
+$E --expr "2*pi^3*sqrt(1 m / 9.80665 m/s^2) to s"
+# 19.80246598 s  -> about 10x too large -> reject the candidate
+$E --expr "2*pi*sqrt(1 m / 9.80665 m/s^2) to s"
+# 2.006409293 s  -> survives
+```
+
+All three checks in one script:
+
+```bash
+./tools/engcalc --py tools/virtual-lab/overview_estimate_check.py
+```
+
+Verified output, exit 0:
+
+```text
+REJECT 2*pi*sqrt(g/l) | units FAIL | limit ok (no angle term) | size FAIL (19.676153689168313 1/s is not a time)
+REJECT 2*pi*sqrt(l/g)*cos(theta0) | units ok | limit FAIL (T(theta0=90deg) -> 0) | size FAIL (0.0000 s, ratio 0.000)
+REJECT 2*pi^3*sqrt(l/g) | units ok | limit ok (no angle term) | size FAIL (19.8025 s, ratio 9.870)
+SURVIVES 2*pi*sqrt(l/g) | units ok | limit ok (no angle term) | size ok (2.0064 s, ratio 1.000)
+```
+
+Script: [tools/virtual-lab/overview_estimate_check.py](virtual-lab/overview_estimate_check.py). Replace the candidates, the reference value, and the limiting case for the project. Keep the disagreement tolerance (default factor of 3) written before the comparison.
+
+Notes:
+
+- Exit 3 on a `to <unit>` conversion is a units failure of the result, not a tool failure. Read the message before retrying.
+- Only apply a limiting case inside, or at the edge of, the range the model claims. The small-angle period is not refuted by a 90 degree release.
+- The independent estimate must come from a different method than the detailed model. Re-running the same model with more digits is not an independent check.
+
 ## 2. Parametric CAD and B-rep verification
 
 Interpreter: `$CAD_PYTHON` (CadQuery 2.8.0).
