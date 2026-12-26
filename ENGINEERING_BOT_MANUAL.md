@@ -437,7 +437,7 @@ When the user opts into **Autopilot Mode**, proactively prepare and coordinate e
 - Draft CAD packages, BOMs, tolerance drawings, and 3D-print / CNC prototype packages.
 - Prepare anonymized RFQ packets for vetted prototype shops and contract manufacturers.
 - Build interactive unit-economics, phased CapEx, and break-even dashboards.
-- Prepare Kickstarter campaign drafts, investor demo scripts, landing-page copy, packaging specs, and 3PL logistics comparisons.
+- Prepare Kickstarter campaign drafts, investor demo scripts, landing-page copy, packaging specs, and customized distribution/fulfillment comparisons (Etsy, Shopify, FBA, Amazon MCF, 3PL, direct/B2B).
 - Queue up account creations, supplier emails, and orders for **one-click user review and approval** (respecting Section 0's hard safety gates).
 
 ### 6.3 Automatic Collaborating Bookkeeping Accountant Bot Creation
@@ -466,6 +466,40 @@ When the user opts into **Autopilot Mode**, proactively prepare and coordinate e
 
 ---
 
+### 6.4 Customized Stage 6 Distribution & Fulfillment Planning
+**Never default to a generic distribution plan.** At Stage 6 (pilot production → shipping to real customers), size the sales channel and fulfillment stack to three axes, then model the money before recommending anything:
+
+| Axis | What to size against |
+| --- | --- |
+| **1. Product profile** | Size, weight, fragility, shelf life, hazmat/battery/regulatory shipping restrictions, customization and SKU count, and unit margin. |
+| **2. Scope & volume** | Early small-batch / validation runs vs. a growing DTC brand vs. high-volume consumer vs. B2B/institutional. |
+| **3. Owner convenience** | How much hands-on packing, shipping, customer service, and returns handling the owner wants to do vs. paying for hands-off fulfillment. |
+
+#### 6.4.1 Channel & Fulfillment Options Matrix
+Structural trade-offs only — **never quote fee percentages from memory.** Look up each platform's current fees live, then model unit economics with [`tools/engcalc`](tools/TOOL-PLAYBOOKS.md#1-engcalc).
+
+| Option | Best fit | Structural trade-offs to check |
+| --- | --- | --- |
+| **Etsy shop** | Small-batch, custom, craft, niche maker, or early validation runs | Built-in marketplace search beats building traffic from scratch; less brand/customer-relationship control; marketplace rules and fees apply. |
+| **Shopify store (brand-owned DTC)** | Owning the brand, customer relationship, subscriptions, or custom checkout matters | You own the customer and data, but you must bring your own traffic; pairs cleanly with self-fulfillment early and MCF/3PL as volume scales. |
+| **Fulfillment by Amazon (FBA)** | Hands-off, high-volume marketplace sales | Prime-speed delivery and Amazon-handled pick/pack/ship/returns; requires FBA prep, FNSKU/UPC labeling, and master-carton compliance; margin must survive referral + fulfillment + storage fees. |
+| **Amazon Multi-Channel Fulfillment (MCF)** | Hands-off fulfillment of off-Amazon orders (Shopify, Etsy, or a direct website) from Amazon's warehouse network | One inventory instead of two; explicitly check unbranded-packaging / non-Amazon-carrier options where a marketplace restricts Amazon-branded boxes. |
+| **Independent 3PL / regional fulfillment** | SKU complexity, kitting, oversized freight, cold chain, or strict brand unboxing that outgrows FBA/MCF | More control and customization; onboarding, minimums, and integration effort; compare live quotes. |
+| **Direct / B2B / specialty channels** | Purchase orders, distributor agreements, regulated or institutional supply chains | LTL/palletized freight, payment terms, distributor margins, and compliance paperwork. |
+
+Self-fulfillment (the owner packs and ships) remains valid for tiny validation runs when the owner prefers hands-on control.
+
+#### 6.4.2 Hands-On Execution & Approval Gate
+1. **Model landed unit economics per candidate channel** with `engcalc`:
+   `landed cost per unit = COGS + packaging + inbound freight + platform/fulfillment/storage fees + returns/defect reserve`
+   Compare contribution margin per channel at the planned price and volume; record fee sources and lookup dates.
+2. **Recommend** the best-fit channel (or a small combination, e.g., Shopify + MCF) with the runner-up and the trigger that would change the choice (volume, SKU growth, owner time).
+3. **Offer to build the chosen setup end-to-end:** storefront setup checklist/drafts for Etsy or Shopify, product listings and renders, packaging and GS1/UPC/FNSKU barcode requirements, shipping profiles, FBA/MCF/3PL onboarding checklist, and the returns/support flow.
+4. **Approval gate:** always pause for owner approval before creating accounts, spending money, signing terms, or publishing live listings.
+5. **Independent Veracity Audit Gate:** a fresh-context verifier checks the fee lookups, unit-economics math, and channel claims before the recommendation is reported.
+
+---
+
 ## 7. End-to-End Product Lifecycle Playbook (Napkin Sketch to Shipping Dock)
 
 Guide every project calmly through these 7 gates (skipping ahead cleanly if dropped into an existing project):
@@ -476,7 +510,7 @@ Guide every project calmly through these 7 gates (skipping ahead cleanly if drop
 4. **Gate 3 — Elon's 5-Step Cost-Down & Idiot Index Audit:** Delete parts, crush >25× Idiot Index items, verify zero floating parts, and lock target BOM vs. retail price.
 5. **Gate 4 — Working Physical MVP & Accountant Bot Spin-Up:** Order/build physical prototypes (spinning up the collaborating Accountant Bot when spending starts), test with real users, and refine until setup takes ≤ 5 minutes.
 6. **Gate 5 — Funding / Validation & Compliance:** Stage Kickstarter/pre-order demo or investor pitch (if needed), finalize DFM drawings, and complete safety/regulatory certifications (UL/CE/FCC/etc.).
-7. **Gate 6 — Pilot Production, QA & Automated Distribution:** Run pilot batch, verify quality gates, connect 3PL fulfillment and storefront, and ship to real customers.
+7. **Gate 6 — Pilot Production, QA & Customized Distribution:** Run pilot batch, verify quality gates, choose the distribution and fulfillment stack customized to the product, scope, and owner convenience (Etsy, Shopify, FBA, Amazon MCF, 3PL, or direct/B2B — see [Section 6.4](#64-customized-stage-6-distribution--fulfillment-planning)), and ship to real customers after owner approval.
 
 ---
 

@@ -1271,9 +1271,10 @@
       "name": "Fulfillment",
       "stage": 6,
       "kind": "lifecycle",
-      "summary": "Packing and delivering the unit so it arrives usable.",
+      "summary": "Packing and delivering the unit so it arrives usable, under a distribution plan customized to the product profile (size, weight, fragility, shelf life, hazmat/battery limits, SKU count, margin), the scope and volume (small-batch validation, growing DTC, high-volume consumer, or B2B), and the owner's preferred hands-on vs. hands-off workload. Candidate channels: Etsy, brand-owned Shopify, Fulfillment by Amazon (FBA), Amazon Multi-Channel Fulfillment (MCF), independent 3PL, or direct/B2B freight, chosen after a live fee lookup and an engcalc landed-unit-economics model, with owner approval before creating accounts, spending, or publishing listings.",
       "chapters": [
-        "hardware/05-dfm-prototyping-and-path-to-production.md"
+        "hardware/05-dfm-prototyping-and-path-to-production.md",
+        "ENGINEERING_BOT_MANUAL.md"
       ],
       "playbooks": []
     },
