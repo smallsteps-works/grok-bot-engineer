@@ -268,6 +268,8 @@ Gotcha found while verifying this recipe: a CadQuery box is centered on XY, so i
 
 Run Hardware CI after each change, not at the end of the week.
 
+**User-Facing Part Safety Gate & CAD Documentation Check:** For any user-facing part, include deterministic checks from [INHERENT_USER_SAFETY.md](INHERENT_USER_SAFETY.md) in Hardware CI (edge radii / sharp-edge flags, ISO 13854/13857 pinch-gap bounds, 16 CFR 1501 choke-cylinder clearance, touch-temperature bounds via `engcalc`, and automated regeneration of IKEA-style CAD SVG projection drawings whenever assembly geometry changes).
+
 ### Frozen interfaces and hard budgets (ICDs)
 
 Before specialists work in parallel, freeze the mechanical, electrical, and software interfaces in a short Interface Control Document table, and allocate hard subsystem budgets with a reserve margin.

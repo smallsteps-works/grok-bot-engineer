@@ -49,23 +49,23 @@
     }
   ],
   "counts": {
-    "nodes": 127,
-    "edges": 262,
+    "nodes": 133,
+    "edges": 298,
     "by_relation": {
-      "constrains": 63,
-      "requires": 52,
-      "verifies": 36,
-      "trades_off_against": 16,
-      "hands_off_to": 65,
-      "fails_via": 30
+      "hands_off_to": 72,
+      "constrains": 77,
+      "requires": 60,
+      "verifies": 39,
+      "trades_off_against": 17,
+      "fails_via": 33
     },
     "by_stage": {
       "0": 8,
-      "1": 10,
-      "2": 56,
-      "3": 24,
+      "1": 12,
+      "2": 58,
+      "3": 25,
       "4": 11,
-      "5": 11,
+      "5": 12,
       "6": 7
     }
   },
@@ -1650,6 +1650,75 @@
         "tools/TOOL-PLAYBOOKS.md",
         "tools/OPEN-SOURCE-TOOLCHAINS.md"
       ]
+    },
+    {
+      "id": "inherent_user_safety",
+      "name": "Inherent user safety engineering",
+      "stage": 1,
+      "kind": "concept",
+      "summary": "First-principles design protocol that eliminates or physically bounds user hazards (cuts, pinches, burns, shock, radiation, toxic/choking, misuse) across every user-facing part, independent of and upstream of CFR/regulatory compliance.",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "hazard_control_hierarchy",
+      "name": "Hierarchy of hazard controls",
+      "stage": 1,
+      "kind": "concept",
+      "summary": "Enforced 5-level engineering order: (1) eliminate hazard by physics/geometry, (2) substitute safer material/energy, (3) inherent engineering controls and independent hardware interlocks, (4) guarding/containment, (5) explicit residual-risk warnings and PPE as last resort only.",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_user_injury_hazard",
+      "name": "Preventable user injury hazard",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "User-facing part causes laceration, pinch/crush/entrapment, tip-over/stored-energy impact, burn/scald, electric shock, radiation/optical/acoustic injury, ingestion/choking/asphyxiation, or foreseeable-misuse harm that geometry or physics could have prevented.",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "fm_software_only_interlock",
+      "name": "Software-only safety interlock",
+      "stage": 2,
+      "kind": "failure_mode",
+      "summary": "Safety-critical hazard (thermal runaway, radiation/laser emission, crush/pinch motion, HV energization) is gated solely by firmware or software without an independent hardware cutoff or mechanical interlock (Therac-25 anti-pattern).",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "user_facing_safety_gate",
+      "name": "User-facing part safety gate",
+      "stage": 3,
+      "kind": "gate",
+      "summary": "Mandatory 6-step verification gate for every user-facing part, surface, emission, or interface: contact-mode triage, quantitative physical floors, single-fault and foreseeable-misuse audit, hardware-independent interlock check, deterministic CAD/engcalc/CI check, and physical proof-of-reality test.",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md",
+        "VIRTUAL-LAB-AND-EXECUTION.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "user_manual_and_qsg",
+      "name": "User manual, quick start guide, and CAD assembly drawings",
+      "stage": 5,
+      "kind": "artifact",
+      "summary": "Federally compliant (ANSI Z535.6/ISO 3864 + CPSC/FCC/UL/FDA/CE/RoHS) yet plain, common-sense Quick Start Guide and full User Manual with simplified IKEA-style hidden-line CAD projection drawings and explicit Level-5 residual-risk warnings.",
+      "chapters": [
+        "INHERENT_USER_SAFETY.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md"
+      ]
     }
   ],
   "edges": [
@@ -3224,6 +3293,222 @@
       "rel": "hands_off_to",
       "to": "proof_of_reality",
       "note": "Physical silicon bring-up, shmoo plots, and benchtop measurement prove real hardware."
+    },
+    {
+      "from": "safety_floor",
+      "rel": "requires",
+      "to": "inherent_user_safety",
+      "note": "Operationalize the Stage 1 safety floor across every user-facing part from first principles."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "requires",
+      "to": "hazard_control_hierarchy",
+      "note": "Enforce elimination, substitution, and hardware engineering controls before guarding or warnings."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "requires",
+      "to": "user_facing_safety_gate",
+      "note": "Every user-facing part must pass the 6-step safety gate before release."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "trades_off_against",
+      "to": "cost_target",
+      "note": "Physical guards, hardware interlocks, and safer materials can add BOM cost; solve by geometry elimination first."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "mechanical",
+      "note": "Enforce edge radii (UL 1439), ISO 13854/13857 pinch/crush gaps, tip-over CG stability, and stored-energy containment."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "materials",
+      "note": "Enforce ISO 13732-1/IEC 62368-1 touch-temperature effusivity limits, non-toxic contact surfaces, and shatter-safe/fire-retardant materials."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "electrical",
+      "note": "Enforce SELV/ES1 limits, Class II insulation, creepage/clearance, ALCI/GFCI wet cutoffs, and HV capacitor bleed."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "pcb_ecad",
+      "note": "Enforce mains-to-SELV creepage/clearance rules, thermal-cutoff placement, and safe-fault routing in ECAD DRC."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "silicon_eda",
+      "note": "Enforce hardware ESD/latch-up protection, fail-safe power-on/reset states, and independent safety-cutoff paths."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "embedded",
+      "note": "Require independent hardware E-stops, TCOs, dead-man controls, and force/torque-reversal limits; never firmware-only interlocks."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "software",
+      "note": "Prevent mode confusion, unguarded remote actuation, and silent interlock bypass; enforce safe-state fallback independent of software."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "optical",
+      "note": "Enforce IEC 60825-1 Class 1 interlocked enclosures, physical beam stops, and UV-C lid/occupancy hardware cutoffs."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "biomedical",
+      "note": "Enforce ISO 80369 poka-yoke connectors, biocompatibility, radiation hardware interlocks, and vulnerable-user anthropometry."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "chemical_process",
+      "note": "Enforce non-toxic material substitution, CO auto-shutoff (ANSI/PGMA G300), pressure relief, and battery CID/PTC barriers."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "industrial_design",
+      "note": "Enforce ergonomic grip/vibration limits (ISO 5349), poka-yoke affordances, child-resistant enclosures, and wrap-rage-free breathable packaging."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "hands_off_to",
+      "to": "regulatory",
+      "note": "Inherent physical safety built in Stages 1–2 makes Stage 4 CFR/UL/IEC/CPSC/FDA compliance a confirmation rather than a late redesign."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "dfm",
+      "note": "Eliminate sharp stamped burrs, mold flash, and detachable small parts at tooling rather than relying on manual deburring."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "dfa",
+      "note": "Enforce poka-yoke assembly keys, captive fasteners, and tool-required battery compartments so safety features cannot be omitted."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "constrains",
+      "to": "quality",
+      "note": "Incoming QC and EOL tests must verify sharp-edge compliance, hi-pot/insulation, interlock trip, and pinch/tip clearances."
+    },
+    {
+      "from": "user_facing_safety_gate",
+      "rel": "verifies",
+      "to": "inherent_user_safety",
+      "note": "Quantitative floors, single-fault audit, CI checks, and physical proof-of-reality verify inherent user safety."
+    },
+    {
+      "from": "user_facing_safety_gate",
+      "rel": "verifies",
+      "to": "safety_floor",
+      "note": "Confirms every user-facing part meets the Stage 1 safety floor under normal use and foreseeable misuse."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "verifies",
+      "to": "user_facing_safety_gate",
+      "note": "Automated CAD and engcalc checks flag sharp edges, pinch gaps, choke-cylinder sizes, and touch-temp violations on every commit."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "requires",
+      "to": "user_facing_safety_gate",
+      "note": "No user-facing design passes proof of reality without physical hazard verification."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "fails_via",
+      "to": "fm_user_injury_hazard",
+      "note": "Skipping inherent hazard elimination leaves preventable injury modes in user-facing parts."
+    },
+    {
+      "from": "embedded",
+      "rel": "fails_via",
+      "to": "fm_software_only_interlock",
+      "note": "Gating a physical hazard only in firmware fails dangerously on race conditions, lockups, or bit flips."
+    },
+    {
+      "from": "software",
+      "rel": "fails_via",
+      "to": "fm_software_only_interlock",
+      "note": "Software-only safety interlocks violate the hierarchy of controls and cannot stop hardware energy release."
+    },
+    {
+      "from": "fm_user_injury_hazard",
+      "rel": "hands_off_to",
+      "to": "scar_tissue",
+      "note": "Every near-miss, injury report, or recall becomes a permanent deterministic check in the safety gate and Hardware CI."
+    },
+    {
+      "from": "inherent_user_safety",
+      "rel": "hands_off_to",
+      "to": "user_manual_and_qsg",
+      "note": "Irreducible functional hazards that cannot be eliminated at Levels 1–4 hand off into explicit Level-5 residual-risk warnings."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "requires",
+      "to": "cad_brep",
+      "note": "Simplified IKEA-style exploded and orthographic line-art drawings are projected directly from the authoritative parametric CAD assembly."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "requires",
+      "to": "regulatory",
+      "note": "Include ANSI Z535.6/ISO 3864 signal-word hierarchy and applicable CPSC/FCC/UL/FDA/CE/RoHS user disclosures alongside plain-English guidance."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "requires",
+      "to": "ux",
+      "note": "Structure the Quick Start Guide for minimum-friction first safe success in plain, common-sense language."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "requires",
+      "to": "dfa",
+      "note": "Assembly steps, exact part counts, orientation cues, and correct-vs-incorrect checks mirror the verified DFA sequence."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "hands_off_to",
+      "to": "packaging",
+      "note": "Print-ready Quick Start Guide, safety sheet, and digital manual link ship inside product packaging."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "hands_off_to",
+      "to": "serviceability",
+      "note": "Clear maintenance, wear-part replacement, and safe troubleshooting guides enable field serviceability."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "hands_off_to",
+      "to": "gtm",
+      "note": "Verified user documentation and setup visuals ship with launch and customer-support materials."
+    },
+    {
+      "from": "user_manual_and_qsg",
+      "rel": "hands_off_to",
+      "to": "customer_delight",
+      "note": "Effortless, frustration-free unboxing and clear safety guidance turn first setup into customer delight."
     }
   ]
 }
