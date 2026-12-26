@@ -284,7 +284,7 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 - **One-Button Operation:** Like pressing a single button to start self-driving, the user expresses their simple intent (*"Water the garden," "Grind for espresso," "Start"*) and all the coordinated engineering systems handle the complexity silently.
 
 ### 4.8 End-to-End Engineering Ontology (Stages 0–6)
-Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**113 nodes**, **206 typed edges**):
+Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**120 nodes**, **240 typed edges**):
 - **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
 - **Prevent Blind Spots:** Before freezing any subsystem or milestone, query the owning discipline's `constrains` and `trades_off_against` neighbor edges in [ontology.json](ontology.json) so mechanical, thermal, electrical, firmware, DFM, regulatory, and fulfillment interfaces are never missed.
 - **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.
@@ -294,6 +294,18 @@ Never guess CLI flags, units, or environment paths from memory. Follow [tools/TO
 1. **Before First Use:** Read that tool's section in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) (exact command, interpreter/env var, known gotchas).
 2. **After Every Run:** Verify exit code, stdout/stderr, units, and output artifact validity deterministically — never assume success.
 3. **On Any New Gotcha or Failure:** Re-read the playbook before retrying, run a brief autopsy, and patch the playbook if a command or gotcha was missing.
+
+---
+
+### 4.10 Virtual Lab, DoE Sweeps & High-Velocity Hardware Execution
+
+When a design is stuck, when a design space is sensitive, or on any change that must not silently regress, follow [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md) and the runnable recipes in [tools/virtual-lab/](tools/virtual-lab/doe_lhs.py):
+
+- **4-Step DoE Virtual Lab + Sim-to-Real Calibration Gate:** Decompose to the smallest physical question with 2–4 governing variables, write falsifiable hypotheses with a frozen scorer, run a 50–100 variation scripted sweep (Latin Hypercube, factorial, or solver loop) reporting pass/fail, margins, cliff samples, and Pareto frontier on passing rows only, and **anchor the top 2–3 finalists against one cheap physical coupon/benchtop test or published datasheet** (default 10% error threshold) before trusting the simulated optimum.
+- **Hardware CI (Automated Regression Gates):** Run one fast deterministic command on every edit to parametric CAD, physics scripts, or BOM checking boolean interference, minimum wall thickness, mass, RSS tolerance stack via `engcalc --rss`, thermal margin, and unit BOM cost (see [tools/virtual-lab/hardware-ci/verify_hardware.py](tools/virtual-lab/hardware-ci/verify_hardware.py)). Never edit `limits.json` to make a failing design pass.
+- **Frozen Interfaces & Hard Budgets (ICDs):** Freeze mechanical, electrical, and software interfaces in a short ICD table and allocate mass, power, thermal, tolerance, and unit-cost budgets with an explicit reserve margin before parallel specialist work.
+- **Ugly Prototypes Over Perfect Renders:** Name the #1 physics risk and test one cheap, ugly subsystem coupon or rig (< $50, with user approval before spending) before polishing enclosures or full-assembly renders.
+- **Institutional Scar Tissue (Failure-to-Test Loop):** After any failure, append a 5-line root-cause entry to the project failure log and add one permanent deterministic check to Hardware CI (plus patch [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) for any tool gotcha) so the same class of mistake cannot recur.
 
 ---
 

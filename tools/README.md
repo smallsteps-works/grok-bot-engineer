@@ -98,3 +98,16 @@ Never force one tool to do the other's job. Pair native 3D CAD geometry queries 
 - `2` — Usage error
 - `3` — Calculation or dimensional/unit mismatch error
 - `4` — Cross-check disagreement between Pint and Qalculate!
+
+---
+
+## Virtual Lab & Hardware CI Recipes (`tools/virtual-lab/`)
+
+Portable, runnable reference recipes accompanying [VIRTUAL-LAB-AND-EXECUTION.md](../VIRTUAL-LAB-AND-EXECUTION.md) and [TOOL-PLAYBOOKS.md](TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe):
+
+| Path | Purpose | Run Command |
+|---|---|---|
+| [virtual-lab/doe_lhs.py](virtual-lab/doe_lhs.py) | 64-sample Latin Hypercube sweep (lumped thermal model) with cliff & Pareto output | `cd tools/virtual-lab && ../engcalc --py doe_lhs.py` |
+| [virtual-lab/doe_cad_factorial.py](virtual-lab/doe_cad_factorial.py) | 5×5 full-factorial CadQuery B-rep wall/hole/mass sweep | `cd tools/virtual-lab && python3 doe_cad_factorial.py` |
+| [virtual-lab/doe_ccx_sweep.py](virtual-lab/doe_ccx_sweep.py) | 8-case CalculiX FEA load sweep (`CCX_BIN` or `ccx` on `PATH`) | `cd tools/virtual-lab && python3 doe_ccx_sweep.py` |
+| [virtual-lab/hardware-ci/verify_hardware.py](virtual-lab/hardware-ci/verify_hardware.py) | One-command Hardware CI regression gate (B-rep, wall, mass, interference, `engcalc --rss`, thermal, BOM) | `cd tools/virtual-lab/hardware-ci && python3 verify_hardware.py` |

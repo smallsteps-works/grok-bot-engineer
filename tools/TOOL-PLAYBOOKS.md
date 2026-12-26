@@ -2,7 +2,7 @@
 
 Literal directions for the engineering tools on this shared computer, plus the benchtop measurement protocol. Review the matching playbook just in time. Do not re-read every playbook on every task.
 
-Index: [Repo home](../README.md) · [Manual](../ENGINEERING_BOT_MANUAL.md) · [Ontology](../ONTOLOGY.md) · [Team protocol](../TEAM-OPTIMIZATION-PROTOCOL.md) · [Calculator setup](README.md)
+Index: [Repo home](../README.md) · [Manual](../ENGINEERING_BOT_MANUAL.md) · [Ontology](../ONTOLOGY.md) · [Team protocol](../TEAM-OPTIMIZATION-PROTOCOL.md) · [Virtual lab and execution](../VIRTUAL-LAB-AND-EXECUTION.md) · [Calculator setup](README.md)
 
 Inventory date: 2026-12-26. Commands below were run on this computer unless a line says otherwise.
 
@@ -160,6 +160,8 @@ Verified:
 - Fat pin (radius 3.4 mm) in that hole: intersection about 32.17 mm³.
 
 An empty intersection can have no solids. Do not call `.Volume()` on a missing solid without checking.
+
+**Verified gotcha (CadQuery box centering):** A CadQuery `Workplane("XY").box(x, y, z)` is centered on XY and Z, so its Z range runs from `-z/2` to `+z/2`. A mating pin or shaft extruded from `z = 0` can miss part or all of the solid and report false zero interference. Always place the mating solid in the same coordinate frame (e.g., `.workplane(offset=-z/2).circle(r).extrude(z)`) before trusting a zero interference result.
 
 ### Move-and-subtract assemblability
 
@@ -376,6 +378,38 @@ Playbook or chapter to patch:
 9. If the test reveals a tool gotcha, patch this file. If it reveals a design failure mode, add it to the project log and, if it is general, to `hardware/06-hardware-failure-modes-and-red-teaming.md`.
 
 Do not spend money on instruments, prints, or parts without approval. Finish unblocked analysis first and list what is waiting.
+
+## 8. DoE parametric sweep recipe
+
+Use this when [VIRTUAL-LAB-AND-EXECUTION.md](../VIRTUAL-LAB-AND-EXECUTION.md) calls for a 50–100 variation sweep, or when a CAD, physics, or BOM change must pass Hardware CI.
+
+Verified runnable recipes live in `tools/virtual-lab/` (illustrative models, not product results):
+
+```bash
+cd tools/virtual-lab
+../engcalc --py doe_lhs.py
+# samples 64 pass 57 fail 7 pareto 6
+
+python3 doe_cad_factorial.py    # run in your CadQuery Python environment
+# samples 25 pass 20 pareto 5
+
+python3 doe_ccx_sweep.py        # uses ccx on PATH, or set CCX_BIN=/path/to/ccx
+# 8 CalculiX cases, all exit 0, 7 pass, 1 fail
+
+cd hardware-ci
+python3 verify_hardware.py      # run in your CadQuery Python environment
+# HARDWARE_CI PASS, exit 0
+```
+
+- **Latin Hypercube:** `scipy.stats.qmc.LatinHypercube` in the `engcalc` environment. Always record the seed.
+- **Factorial:** `itertools.product` in CadQuery. A discrete grid may be smaller than 50 if the levels already cover the space; state that explicitly.
+- **CalculiX:** one deck per case. Keep `*CLOAD` inside `*STEP`, and define `NSET=NALL`.
+- Compute Pareto membership on passing rows only.
+- A sweep does not pass the sim-to-real calibration gate by itself.
+
+Gotcha: a CadQuery box is centered, so Z runs from `-height/2` to `+height/2`. A mating pin extruded from `z = 0` can miss the solid and report zero interference.
+
+Full procedure, hypotheses, calibration threshold, ICD tables, and the failure-log format: [VIRTUAL-LAB-AND-EXECUTION.md](../VIRTUAL-LAB-AND-EXECUTION.md).
 
 ## After a failure
 

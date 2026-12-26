@@ -6,9 +6,9 @@ This file is the readable map. [ontology.json](ontology.json) is the same graph,
 It sits beside [README.md](README.md), [ENGINEERING_BOT_MANUAL.md](ENGINEERING_BOT_MANUAL.md), and an optional local `GRAPH.md` chapter index. It does not replace domain chapters or skills.
 If it disagrees with an active skill or with the project owner's own terms, the skill and the owner's terms win until they accept a change.
 
-**Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md).
+**Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). When a design is stuck, or a change must not regress, use [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): the DoE virtual lab, sim-to-real calibration, Hardware CI, ICDs and hard budgets, ugly prototypes, and the scar-tissue failure-to-test loop.
 
-Graph size: **113 nodes**, **206 typed edges**.
+Graph size: **120 nodes**, **240 typed edges**.
 
 ## Relation types
 
@@ -16,12 +16,12 @@ Every edge has exactly one of these types. Direction matters.
 
 | Type | Meaning | Count |
 |---|---|---|
-| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 55 |
-| `requires` | A requires B: A cannot be completed, trusted, or released without B. | 39 |
-| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 26 |
-| `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 15 |
-| `hands_off_to` | A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them. | 49 |
-| `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 22 |
+| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 62 |
+| `requires` | A requires B: A cannot be completed, trusted, or released without B. | 46 |
+| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 31 |
+| `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 16 |
+| `hands_off_to` | A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them. | 60 |
+| `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 25 |
 
 ## Lifecycle
 
@@ -68,6 +68,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `cost_target` | Cost and simplicity target | concept | Target cost, part count, and customer effort. Delete before optimizing. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `reference_design` | Versioned reference design | artifact | The labeled baseline everyone checks against, with a change list. | `hardware/02-mechanical-cad-tolerances-and-mechanisms.md`, `systems-and-ai/01-gestalt-and-problem-framing.md` | — |
 | `fm_impossible_spec` | Spec that violates a physics floor | failure_mode | A requirement that energy, heat, strength, time, or cost cannot meet. | `hardware/01-first-principles-physics-and-bounds.md` | — |
+| `icd_budgets` | Frozen interfaces and hard budgets (ICD) | artifact | A short interface control document that freezes mechanical, electrical, and software interfaces, and allocates mass, power, thermal, tolerance, and unit-cost budgets with a reserve, so specialists can work in parallel. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | — |
 
 ## Stage 2: Core Engineering Disciplines and Sub-Disciplines
 
@@ -145,6 +146,12 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `deterministic_verification` | Deterministic verification | concept | A frozen check another run can repeat: script, solver, test suite, or measurement. A model does not grade its own design. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification), [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
 | `fm_self_grade` | Self-graded or unverified claim | failure_mode | A design is called working because its author, a render, or an unchecked simulation said so. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md`, `systems-and-ai/02-simulation-and-deterministic-verification.md` | — |
 | `fm_doc_substitute` | Documents substituted for a physical test | failure_mode | CAD, patent drafts, simulations, or roadmaps are treated as a functional product. | `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md`, `hardware/05-dfm-prototyping-and-path-to-production.md` | — |
+| `doe_virtual_lab` | DoE virtual lab | verification | When stuck or exploring a sensitive design space: reduce the issue to the smallest physical question, write falsifiable hypotheses, and run a scripted 50-100 variation sweep that reports pass/fail, margins, cliffs, and the Pareto frontier. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `systems-and-ai/02-simulation-and-deterministic-verification.md` | [8-doe-parametric-sweep-recipe](tools/TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe) |
+| `sim_to_real` | Sim-to-real calibration gate | gate | Before trusting a simulated optimum, anchor the top 2-3 finalists with one cheap physical sanity test or a published datasheet, and record the sim-versus-real error. If the error exceeds the threshold, fix the boundary conditions and re-sweep. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `hardware_ci` | Hardware CI | verification | One fast verification command on every edit to a parametric CAD script, physics script, or BOM: interference, minimum wall, mass, RSS tolerance stack, thermal margin, and unit BOM cost. A regression is rejected immediately. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `systems-and-ai/02-simulation-and-deterministic-verification.md` | [8-doe-parametric-sweep-recipe](tools/TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe), [2-parametric-cad-and-b-rep-verification](tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification) |
+| `ugly_prototype` | Ugly prototype | gate | A cheap subsystem rig or printed coupon, targeted under $50, that retires the number-one physics risk before enclosure polish, aesthetics, or a full-assembly render. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/05-dfm-prototyping-and-path-to-production.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `scar_tissue` | Scar-tissue failure-to-test loop | concept | After a simulation, print, rig, or prototype fails: append a 5-line failure-log entry and add one permanent deterministic check to Hardware CI, and patch the tool playbook if the failure was a tool gotcha. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
+| `fm_sim_gap` | Sim-to-real gap | failure_mode | A sweep optimizes wrong boundary conditions to a precise wrong answer, and the simulated optimum fails when the real contact, convection, friction, or fixture differs. | [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | — |
 
 ## Stage 4: IP/Patents and Regulatory/Safety Compliance
 
@@ -253,6 +260,13 @@ Read an edge as `from` —relation→ `to`.
 | `sw_architecture` | `apis` | Architecture constrains API boundaries. |
 | `ai_components` | `deterministic_verification` | AI outputs are constrained by deterministic checks around them. |
 | `ce` | `emi_esd` | CE EMC requirements constrain emissions and immunity design. |
+| `icd_budgets` | `mechanical` | Mechanical design may change internals, not a frozen interface or an allocated budget. |
+| `icd_budgets` | `electrical` | Electrical design stays inside the frozen power, signal, and safety interfaces and budgets. |
+| `icd_budgets` | `software` | Software stays inside the frozen data and platform contracts. |
+| `icd_budgets` | `embedded` | Controls stay inside the frozen sensor, actuator, and timing interfaces. |
+| `icd_budgets` | `bom` | Unit BOM cost stays inside the allocated cost budget. |
+| `cost_target` | `icd_budgets` | Subsystem cost allocations plus reserve must fit the cost target. |
+| `sim_to_real` | `doe_virtual_lab` | A calibration error above threshold sends the sweep back to corrected boundary conditions. |
 
 ### `requires`
 
@@ -297,6 +311,13 @@ Read an edge as `from` —relation→ `to`.
 | `software` | `sw_architecture` | Software architecture is part of software and systems engineering. |
 | `software` | `ai_components` | AI components are part of software and systems engineering. |
 | `regulatory` | `ce` | CE marking is part of regulatory compliance where the market requires it. |
+| `icd_budgets` | `interfaces` | An ICD cannot freeze interfaces that have not been named. |
+| `doe_virtual_lab` | `math_bounds` | Sweep inputs are unit-checked before the variations run. |
+| `doe_virtual_lab` | `success_metric` | The pass/fail limit is frozen before the sweep. |
+| `sim_to_real` | `benchtop_test` | Calibration requires one cheap physical sanity test or a published experimental datasheet anchor. |
+| `hardware_ci` | `deterministic_verification` | Hardware CI is a frozen command another run can repeat. |
+| `ugly_prototype` | `benchtop_test` | An ugly rig counts only when it is measured against the named risk. |
+| `scar_tissue` | `hardware_ci` | Scar tissue is not permanent until the check is in Hardware CI. |
 
 ### `verifies`
 
@@ -328,6 +349,11 @@ Read an edge as `from` —relation→ `to`.
 | `field_telemetry` | `quality` | Returns and failures verify whether quality escaped. |
 | `cfd` | `fluids` | CFD verifies a flow or cooling claim when a solver is available. It is not installed on this box. |
 | `spice` | `analog_digital` | SPICE verifies circuit behavior when a simulator is available. ngspice is not installed on this box. |
+| `benchtop_test` | `sim_to_real` | The measured or datasheet anchor is the evidence that the simulation error is within threshold. |
+| `hardware_ci` | `cad_brep` | Hardware CI rechecks validity, interference, wall, and mass after each CAD change. |
+| `hardware_ci` | `tolerances` | Hardware CI rechecks the RSS tolerance stack after each change. |
+| `hardware_ci` | `bom` | Hardware CI rechecks unit BOM cost after each BOM change. |
+| `hardware_ci` | `icd_budgets` | Hardware CI checks the design against the allocated budgets. |
 
 ### `trades_off_against`
 
@@ -348,6 +374,7 @@ Read an edge as `from` —relation→ `to`.
 | `regulatory` | `system_architecture` | Compliance constraints can force architecture changes and cost. |
 | `acoustics` | `stiffness` | Noise treatments can trade against stiffness, mass, or cooling. |
 | `industrial_design` | `dfm` | Appearance features can fight draft, parting lines, and cost. |
+| `ugly_prototype` | `industrial_design` | Time spent polishing appearance delays touching a real part that can retire the top physics risk. |
 
 ### `hands_off_to`
 
@@ -402,6 +429,17 @@ Read an edge as `from` —relation→ `to`.
 | `v2_feedback` | `requirements` | Confirmed field gaps become requirement changes. |
 | `cfd` | `benchtop_test` | A CFD result still hands off to a physical check of the flow or thermal claim. |
 | `spice` | `benchtop_test` | A SPICE result still hands off to a measured circuit check. |
+| `system_architecture` | `icd_budgets` | Architecture hands frozen interfaces and budget allocations to the specialists. |
+| `icd_budgets` | `hardware_ci` | Frozen budget limits become Hardware CI limits. |
+| `math_bounds` | `doe_virtual_lab` | When bounds do not settle a stuck or sensitive variable, hand the question to a virtual lab. |
+| `cad_brep` | `doe_virtual_lab` | A parametric solid can be swept across the governing variables. |
+| `doe_virtual_lab` | `sim_to_real` | The top 2-3 simulated finalists go to the calibration gate. |
+| `sim_to_real` | `ugly_prototype` | A calibrated finalist still needs a cheap physical test of the top physics risk. |
+| `ugly_prototype` | `benchtop_test` | The ugly rig is the article the cheap physical test measures. |
+| `ugly_prototype` | `proof_of_reality` | A measured ugly prototype is evidence the reality gate can read. An unmeasured rig is not. |
+| `benchtop_test` | `scar_tissue` | A failed or surprising physical test enters the failure-to-test loop. |
+| `scar_tissue` | `hardware_ci` | Each failure adds one permanent deterministic check. |
+| `field_telemetry` | `scar_tissue` | A field failure also becomes a permanent check, not only a note. |
 
 ### `fails_via`
 
@@ -429,6 +467,9 @@ Read an edge as `from` —relation→ `to`.
 | `quality` | `fm_field_escape` | Quality fails when a defective unit reaches the customer. |
 | `customer_delight` | `fm_field_escape` | The customer outcome fails when the delivered unit misses the promised result. |
 | `manufacturing` | `fm_field_escape` | Manufacturing fails when process drift ships a bad unit. |
+| `doe_virtual_lab` | `fm_sim_gap` | A virtual lab fails when it optimizes the wrong boundary conditions. |
+| `doe_virtual_lab` | `fm_doc_substitute` | A sweep fails as evidence if its optimum is treated as a physical result. |
+| `sim_to_real` | `fm_sim_gap` | The calibration gate fails when a simulated optimum is trusted without an anchor. |
 
 ## How to query `ontology.json`
 

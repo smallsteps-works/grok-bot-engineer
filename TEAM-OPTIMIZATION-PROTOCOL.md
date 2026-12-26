@@ -2,7 +2,7 @@
 
 How engineering bots and subagents stay sharp without re-reading the whole textbook, and how the team structure itself is improved from results.
 
-Index: [Repo home](README.md) · [Manual](ENGINEERING_BOT_MANUAL.md) · [Ontology](ONTOLOGY.md) · [Tool playbooks](tools/TOOL-PLAYBOOKS.md)
+Index: [Repo home](README.md) · [Manual](ENGINEERING_BOT_MANUAL.md) · [Ontology](ONTOLOGY.md) · [Tool playbooks](tools/TOOL-PLAYBOOKS.md) · [Virtual lab and execution](VIRTUAL-LAB-AND-EXECUTION.md)
 
 Effective engineering bots need literal tool directions reviewed before use, strategic reference lookup while working, specialist depth paired with cross-discipline awareness, active insight fed to specialist engineers, and periodic optimization of the team structure itself. Blind re-reading of the whole corpus is the inefficient form of that goal. The useful form is review at the exact moment it can change a decision.
 
@@ -30,6 +30,7 @@ Before a design, architecture, or requirement set is frozen, or before a milesto
 2. Pull that node's `constrains` and `trades_off_against` neighbors from the ontology.
 3. Check each neighbor constraint against the design, with a number from `engcalc` or a CAD/test result where the constraint is numeric.
 4. Record open neighbor constraints. Do not freeze over an unchecked interface.
+5. Check the frozen ICD and hard budgets in [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md). An interface that is still open, or a budget with no reserve, blocks the freeze.
 
 ### Trigger C — Post-failure autopsy
 
@@ -39,6 +40,7 @@ After a tool failure, a failed check, a failed physical test, or a result that c
 2. Follow the failure to the `fails_via` edge in the ontology.
 3. Write the autopsy format in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement).
 4. Patch the playbook, chapter, or ontology if the reference was wrong or missing the gotcha.
+5. Run the failure-to-test loop in [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): append the 5-line failure-log entry, and add one permanent deterministic check to Hardware CI.
 
 ### What not to do
 

@@ -49,21 +49,21 @@
     }
   ],
   "counts": {
-    "nodes": 113,
-    "edges": 206,
+    "nodes": 120,
+    "edges": 240,
     "by_relation": {
-      "hands_off_to": 49,
-      "constrains": 55,
-      "requires": 39,
-      "verifies": 26,
-      "trades_off_against": 15,
-      "fails_via": 22
+      "hands_off_to": 60,
+      "constrains": 62,
+      "requires": 46,
+      "verifies": 31,
+      "trades_off_against": 16,
+      "fails_via": 25
     },
     "by_stage": {
       "0": 8,
-      "1": 9,
+      "1": 10,
       "2": 54,
-      "3": 13,
+      "3": 19,
       "4": 11,
       "5": 11,
       "6": 7
@@ -1462,6 +1462,101 @@
         "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
       ],
       "playbooks": []
+    },
+    {
+      "id": "icd_budgets",
+      "name": "Frozen interfaces and hard budgets (ICD)",
+      "stage": 1,
+      "kind": "artifact",
+      "summary": "A short interface control document that freezes mechanical, electrical, and software interfaces, and allocates mass, power, thermal, tolerance, and unit-cost budgets with a reserve, so specialists can work in parallel.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "hardware/02-mechanical-cad-tolerances-and-mechanisms.md"
+      ],
+      "playbooks": []
+    },
+    {
+      "id": "doe_virtual_lab",
+      "name": "DoE virtual lab",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "When stuck or exploring a sensitive design space: reduce the issue to the smallest physical question, write falsifiable hypotheses, and run a scripted 50-100 variation sweep that reports pass/fail, margins, cliffs, and the Pareto frontier.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe"
+      ]
+    },
+    {
+      "id": "sim_to_real",
+      "name": "Sim-to-real calibration gate",
+      "stage": 3,
+      "kind": "gate",
+      "summary": "Before trusting a simulated optimum, anchor the top 2-3 finalists with one cheap physical sanity test or a published datasheet, and record the sim-versus-real error. If the error exceeds the threshold, fix the boundary conditions and re-sweep.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "hardware_ci",
+      "name": "Hardware CI",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "One fast verification command on every edit to a parametric CAD script, physics script, or BOM: interference, minimum wall, mass, RSS tolerance stack, thermal margin, and unit BOM cost. A regression is rejected immediately.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe",
+        "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
+      ]
+    },
+    {
+      "id": "ugly_prototype",
+      "name": "Ugly prototype",
+      "stage": 3,
+      "kind": "gate",
+      "summary": "A cheap subsystem rig or printed coupon, targeted under $50, that retires the number-one physics risk before enclosure polish, aesthetics, or a full-assembly render.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "hardware/05-dfm-prototyping-and-path-to-production.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "scar_tissue",
+      "name": "Scar-tissue failure-to-test loop",
+      "stage": 3,
+      "kind": "concept",
+      "summary": "After a simulation, print, rig, or prototype fails: append a 5-line failure-log entry and add one permanent deterministic check to Hardware CI, and patch the tool playbook if the failure was a tool gotcha.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "hardware/06-hardware-failure-modes-and-red-teaming.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement"
+      ]
+    },
+    {
+      "id": "fm_sim_gap",
+      "name": "Sim-to-real gap",
+      "stage": 3,
+      "kind": "failure_mode",
+      "summary": "A sweep optimizes wrong boundary conditions to a precise wrong answer, and the simulated optimum fails when the real contact, convection, friction, or fixture differs.",
+      "chapters": [
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
+      ],
+      "playbooks": []
     }
   ],
   "edges": [
@@ -2700,6 +2795,210 @@
       "rel": "hands_off_to",
       "to": "benchtop_test",
       "note": "A SPICE result still hands off to a measured circuit check."
+    },
+    {
+      "from": "system_architecture",
+      "rel": "hands_off_to",
+      "to": "icd_budgets",
+      "note": "Architecture hands frozen interfaces and budget allocations to the specialists."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "requires",
+      "to": "interfaces",
+      "note": "An ICD cannot freeze interfaces that have not been named."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "constrains",
+      "to": "mechanical",
+      "note": "Mechanical design may change internals, not a frozen interface or an allocated budget."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "constrains",
+      "to": "electrical",
+      "note": "Electrical design stays inside the frozen power, signal, and safety interfaces and budgets."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "constrains",
+      "to": "software",
+      "note": "Software stays inside the frozen data and platform contracts."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "constrains",
+      "to": "embedded",
+      "note": "Controls stay inside the frozen sensor, actuator, and timing interfaces."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "constrains",
+      "to": "bom",
+      "note": "Unit BOM cost stays inside the allocated cost budget."
+    },
+    {
+      "from": "cost_target",
+      "rel": "constrains",
+      "to": "icd_budgets",
+      "note": "Subsystem cost allocations plus reserve must fit the cost target."
+    },
+    {
+      "from": "icd_budgets",
+      "rel": "hands_off_to",
+      "to": "hardware_ci",
+      "note": "Frozen budget limits become Hardware CI limits."
+    },
+    {
+      "from": "math_bounds",
+      "rel": "hands_off_to",
+      "to": "doe_virtual_lab",
+      "note": "When bounds do not settle a stuck or sensitive variable, hand the question to a virtual lab."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "requires",
+      "to": "math_bounds",
+      "note": "Sweep inputs are unit-checked before the variations run."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "requires",
+      "to": "success_metric",
+      "note": "The pass/fail limit is frozen before the sweep."
+    },
+    {
+      "from": "cad_brep",
+      "rel": "hands_off_to",
+      "to": "doe_virtual_lab",
+      "note": "A parametric solid can be swept across the governing variables."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "hands_off_to",
+      "to": "sim_to_real",
+      "note": "The top 2-3 simulated finalists go to the calibration gate."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "fails_via",
+      "to": "fm_sim_gap",
+      "note": "A virtual lab fails when it optimizes the wrong boundary conditions."
+    },
+    {
+      "from": "doe_virtual_lab",
+      "rel": "fails_via",
+      "to": "fm_doc_substitute",
+      "note": "A sweep fails as evidence if its optimum is treated as a physical result."
+    },
+    {
+      "from": "sim_to_real",
+      "rel": "requires",
+      "to": "benchtop_test",
+      "note": "Calibration requires one cheap physical sanity test or a published experimental datasheet anchor."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "verifies",
+      "to": "sim_to_real",
+      "note": "The measured or datasheet anchor is the evidence that the simulation error is within threshold."
+    },
+    {
+      "from": "sim_to_real",
+      "rel": "constrains",
+      "to": "doe_virtual_lab",
+      "note": "A calibration error above threshold sends the sweep back to corrected boundary conditions."
+    },
+    {
+      "from": "sim_to_real",
+      "rel": "fails_via",
+      "to": "fm_sim_gap",
+      "note": "The calibration gate fails when a simulated optimum is trusted without an anchor."
+    },
+    {
+      "from": "sim_to_real",
+      "rel": "hands_off_to",
+      "to": "ugly_prototype",
+      "note": "A calibrated finalist still needs a cheap physical test of the top physics risk."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "requires",
+      "to": "deterministic_verification",
+      "note": "Hardware CI is a frozen command another run can repeat."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "verifies",
+      "to": "cad_brep",
+      "note": "Hardware CI rechecks validity, interference, wall, and mass after each CAD change."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "verifies",
+      "to": "tolerances",
+      "note": "Hardware CI rechecks the RSS tolerance stack after each change."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "verifies",
+      "to": "bom",
+      "note": "Hardware CI rechecks unit BOM cost after each BOM change."
+    },
+    {
+      "from": "hardware_ci",
+      "rel": "verifies",
+      "to": "icd_budgets",
+      "note": "Hardware CI checks the design against the allocated budgets."
+    },
+    {
+      "from": "ugly_prototype",
+      "rel": "requires",
+      "to": "benchtop_test",
+      "note": "An ugly rig counts only when it is measured against the named risk."
+    },
+    {
+      "from": "ugly_prototype",
+      "rel": "hands_off_to",
+      "to": "benchtop_test",
+      "note": "The ugly rig is the article the cheap physical test measures."
+    },
+    {
+      "from": "ugly_prototype",
+      "rel": "trades_off_against",
+      "to": "industrial_design",
+      "note": "Time spent polishing appearance delays touching a real part that can retire the top physics risk."
+    },
+    {
+      "from": "ugly_prototype",
+      "rel": "hands_off_to",
+      "to": "proof_of_reality",
+      "note": "A measured ugly prototype is evidence the reality gate can read. An unmeasured rig is not."
+    },
+    {
+      "from": "benchtop_test",
+      "rel": "hands_off_to",
+      "to": "scar_tissue",
+      "note": "A failed or surprising physical test enters the failure-to-test loop."
+    },
+    {
+      "from": "scar_tissue",
+      "rel": "hands_off_to",
+      "to": "hardware_ci",
+      "note": "Each failure adds one permanent deterministic check."
+    },
+    {
+      "from": "scar_tissue",
+      "rel": "requires",
+      "to": "hardware_ci",
+      "note": "Scar tissue is not permanent until the check is in Hardware CI."
+    },
+    {
+      "from": "field_telemetry",
+      "rel": "hands_off_to",
+      "to": "scar_tissue",
+      "note": "A field failure also becomes a permanent check, not only a note."
     }
   ]
 }

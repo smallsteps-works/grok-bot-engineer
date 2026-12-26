@@ -1,0 +1,8 @@
+{
+  "min_wall_mm": 1.5,
+  "max_mass_g": 8.0,
+  "max_interference_mm3": 0.0,
+  "max_stack_rss_mm": 0.20,
+  "min_thermal_margin_C": 10.0,
+  "max_bom_usd": 3.00
+}
