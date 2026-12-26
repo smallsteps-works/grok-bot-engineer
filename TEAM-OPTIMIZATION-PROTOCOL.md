@@ -32,6 +32,7 @@ Before a design, architecture, or requirement set is frozen, or before a milesto
 4. Record open neighbor constraints. Do not freeze over an unchecked interface.
 5. Check the frozen ICD and hard budgets in [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md). An interface that is still open, or a budget with no reserve, blocks the freeze.
 6. If this freeze is the Stage 1 Architecture Freeze and it locks the programming language or core runtime stack for a new product, service, firmware, or major rewrite, convene the Software Language & Stack Arbitration Panel in section 3a before the freeze. Trivial one-off scripts, throwaway data checks, and small utilities are exempt.
+7. Before a milestone is called done, or a substantive deliverable is reported, committed, or published, run the Independent Veracity Audit Gate in section 3b. The verifier must not be the author of the work.
 
 ### Trigger C — Post-failure autopsy
 
@@ -42,6 +43,7 @@ After a tool failure, a failed check, a failed physical test, or a result that c
 3. Write the autopsy format in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement).
 4. Patch the playbook, chapter, or ontology if the reference was wrong or missing the gotcha.
 5. Run the failure-to-test loop in [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): append the 5-line failure-log entry, and add one permanent deterministic check to Hardware CI.
+6. Before the autopsy or the patched claim is reported as fact, run the Independent Veracity Audit Gate in section 3b with a verifier that did not write the autopsy.
 
 ### What not to do
 
@@ -150,6 +152,34 @@ Save one short ADR in the project repo, for example `docs/adr/0001-language-and-
 - Objective revisit triggers: the measurable conditions that would warrant reconsidering the choice.
 
 The ADR records a decision. It is not proof that the software works. Only deterministic checks and end-to-end tests establish that. The software architecture guidance this panel serves is the `systems-and-ai/03` chapter referenced in section 2.
+
+## 3b. Mandatory Independent Veracity Audit Gate (Cross-Cutting)
+
+**Core rule: never let a worker grade its own homework.**
+
+Any substantive deliverable must pass an **Independent Veracity Audit** by a **fresh-context verifier** before it is reported as fact, committed, or published. The verifier is a separate subagent, or a deterministic verification script, that did **not** author the work.
+
+Substantive deliverables include a research corpus; a quote, citation, or attribution table; a numerical sizing, calculation, or simulation; a CAD, BOM, or tolerance spec; a software or firmware architecture or ADR; a safety or regulatory claim; a user manual or residual-risk warning; and any subagent output.
+
+This gate is cross-cutting. It is not a fourth continuing-education trigger and not a scheduled routine. It applies at every subagent handoff and before every major deliverable is reported, committed, or published, including the pre-freeze check in Trigger B and the post-failure autopsy in Trigger C.
+
+### What the veracity auditor independently checks
+
+| Deliverable | Independent check |
+|---|---|
+| **Quotes, sources, and attributions** | Re-open the primary source text, transcript, or URL. Verify the exact verbatim match, a live HTTP status (no dead or 404 links), and the exact speaker attribution: confirm that the quoted person, not an interviewer, host, or colleague, spoke the words. |
+| **Math, units, and physics** | Independently recompute the key numbers with `tools/engcalc` or an independent script. Check units, order of magnitude, and limiting cases with `overview_estimate_check.py`. |
+| **Simulations, CAD, and hardware claims** | Verify deterministic script execution (`verify_hardware.py` / Hardware CI), geometry, bounding-box, and interference checks, and the explicit sim-to-real calibration status. Never present an uncalibrated simulation as real-world proof. |
+| **Software, dependencies, and licenses** | Verify live repository existence, the exact SPDX license (flag AGPL, GPL, and proprietary landmines), maintenance status, and actual test execution. Never claim "tested" without running it. |
+| **Safety, compliance, and claims of impossibility** | Verify the primary standard, CFR, or datasheet text. Label an unverified claim explicitly as `UNVERIFIED`, or strip it. Never fabricate or smooth over a gap. |
+
+### Failure handling and reporting
+
+1. Fix any discrepancy the auditor finds, or label it `UNVERIFIED` or remove it, and re-verify before delivery.
+2. On a major deliverable, emit a brief **Veracity Audit Verdict**: what was checked, what was caught and fixed, and any remaining caveats.
+3. **Exemption:** a trivial one-line conversational reply, or pure brainstorming clearly labeled as a rough idea.
+
+A passed veracity audit confirms that the reported claims match their sources, calculations, and checks. It is not a physical result. The proof-of-reality gate still requires a physical or end-to-end test.
 
 ## 4. Vertically integrated team-structure self-optimization
 

@@ -8,7 +8,7 @@ If it disagrees with an active skill or with the project owner's own terms, the 
 
 **Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). When a design is stuck, or a change must not regress, use [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): the DoE virtual lab, sim-to-real calibration, Hardware CI, ICDs and hard budgets, ugly prototypes, and the scar-tissue failure-to-test loop.
 
-Graph size: **134 nodes**, **308 typed edges**.
+Graph size: **135 nodes**, **315 typed edges**.
 
 ## Relation types
 
@@ -16,12 +16,12 @@ Every edge has exactly one of these types. Direction matters.
 
 | Type | Meaning | Count |
 |---|---|---|
-| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 85 |
-| `requires` | A requires B: A cannot be completed, trusted, or released without B. | 60 |
-| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 41 |
+| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 86 |
+| `requires` | A requires B: A cannot be completed, trusted, or released without B. | 63 |
+| `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 43 |
 | `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 17 |
 | `hands_off_to` | A hands_off_to B: A is the upstream step that passes its artifact, decision, or constraint set to B. The lifecycle runs forward on these edges, and field learning returns on them. | 72 |
-| `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 33 |
+| `fails_via` | A fails_via B: A fails in design, build, or use through failure mode B. | 34 |
 
 ## Lifecycle
 
@@ -55,6 +55,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `stated_vs_root` | Stated solution versus root need | concept | The proposed embodiment is a hypothesis. The root need may be met by a simpler embodiment. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `fm_wrong_problem` | Solving the stated solution instead of the need | failure_mode | Effort goes into an embodiment the user did not need. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `engineering_mindset` | Engineering mindset and operating maxims | concept | Foundational operating rules for every domain: first principles, question requirements, delete before simplify, urgency, negative feedback, truth-seeking, and Any user input is error. | [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md), [references/ELON_INTERVIEW_CORPUS.md](references/ELON_INTERVIEW_CORPUS.md) | — |
+| `veracity_audit_gate` | Independent veracity audit gate | gate | Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work independently checks quotes, attributions, numbers, simulations, licenses, and safety claims. Discrepancies are fixed, labeled UNVERIFIED, or removed, and re-verified. | [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md), [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md) | — |
 
 ## Stage 1: First-Principles Physics, Requirements and System Architecture
 
@@ -304,6 +305,7 @@ Read an edge as `from` —relation→ `to`.
 | `inherent_user_safety` | `dfm` | Eliminate sharp stamped burrs, mold flash, and detachable small parts at tooling rather than relying on manual deburring. |
 | `inherent_user_safety` | `dfa` | Enforce poka-yoke assembly keys, captive fasteners, and tool-required battery compartments so safety features cannot be omitted. |
 | `inherent_user_safety` | `quality` | Incoming QC and EOL tests must verify sharp-edge compliance, hi-pot/insulation, interlock trip, and pinch/tip clearances. |
+| `engineering_mindset` | `veracity_audit_gate` | Truth-seeking requires that a substantive claim be checked by a verifier who did not author it. |
 
 ### `requires`
 
@@ -369,6 +371,9 @@ Read an edge as `from` —relation→ `to`.
 | `user_manual_and_qsg` | `regulatory` | Include ANSI Z535.6/ISO 3864 signal-word hierarchy and applicable CPSC/FCC/UL/FDA/CE/RoHS user disclosures alongside plain-English guidance. |
 | `user_manual_and_qsg` | `ux` | Structure the Quick Start Guide for minimum-friction first safe success in plain, common-sense language. |
 | `user_manual_and_qsg` | `dfa` | Assembly steps, exact part counts, orientation cues, and correct-vs-incorrect checks mirror the verified DFA sequence. |
+| `system_architecture` | `veracity_audit_gate` | An architecture or language-and-stack ADR is not reported or frozen as fact until an independent veracity audit passes. |
+| `proof_of_reality` | `veracity_audit_gate` | A reality-gate claim is not reported until a fresh-context verifier checks the evidence behind it. |
+| `user_facing_safety_gate` | `veracity_audit_gate` | Safety and residual-risk claims are independently checked against the primary standard before release. |
 
 ### `verifies`
 
@@ -415,6 +420,8 @@ Read an edge as `from` —relation→ `to`.
 | `user_facing_safety_gate` | `inherent_user_safety` | Quantitative floors, single-fault audit, CI checks, and physical proof-of-reality verify inherent user safety. |
 | `user_facing_safety_gate` | `safety_floor` | Confirms every user-facing part meets the Stage 1 safety floor under normal use and foreseeable misuse. |
 | `hardware_ci` | `user_facing_safety_gate` | Automated CAD and engcalc checks flag sharp edges, pinch gaps, choke-cylinder sizes, and touch-temp violations on every commit. |
+| `veracity_audit_gate` | `overview_estimate_audit` | An independent auditor rechecks the overview estimate's units, limiting cases, and size comparison. |
+| `veracity_audit_gate` | `hardware_ci` | An independent auditor confirms Hardware CI was actually run and the reported result matches the command output. |
 
 ### `trades_off_against`
 
@@ -552,6 +559,7 @@ Read an edge as `from` —relation→ `to`.
 | `inherent_user_safety` | `fm_user_injury_hazard` | Skipping inherent hazard elimination leaves preventable injury modes in user-facing parts. |
 | `embedded` | `fm_software_only_interlock` | Gating a physical hazard only in firmware fails dangerously on race conditions, lockups, or bit flips. |
 | `software` | `fm_software_only_interlock` | Software-only safety interlocks violate the hierarchy of controls and cannot stop hardware energy release. |
+| `veracity_audit_gate` | `fm_self_grade` | The audit fails when the author grades the author's own work. |
 
 ## How to query `ontology.json`
 

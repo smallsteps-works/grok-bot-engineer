@@ -49,18 +49,18 @@
     }
   ],
   "counts": {
-    "nodes": 134,
-    "edges": 308,
+    "nodes": 135,
+    "edges": 315,
     "by_relation": {
       "hands_off_to": 72,
-      "constrains": 85,
-      "requires": 60,
-      "verifies": 41,
+      "constrains": 86,
+      "requires": 63,
+      "verifies": 43,
       "trades_off_against": 17,
-      "fails_via": 33
+      "fails_via": 34
     },
     "by_stage": {
-      "0": 9,
+      "0": 10,
       "1": 12,
       "2": 58,
       "3": 25,
@@ -1731,6 +1731,19 @@
       "playbooks": [
         "tools/TOOL-PLAYBOOKS.md"
       ]
+    },
+    {
+      "id": "veracity_audit_gate",
+      "name": "Independent veracity audit gate",
+      "stage": 0,
+      "kind": "gate",
+      "summary": "Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work independently checks quotes, attributions, numbers, simulations, licenses, and safety claims. Discrepancies are fixed, labeled UNVERIFIED, or removed, and re-verified.",
+      "chapters": [
+        "TEAM-OPTIMIZATION-PROTOCOL.md",
+        "VIRTUAL-LAB-AND-EXECUTION.md",
+        "ENGINEERING_MINDSET.md"
+      ],
+      "playbooks": []
     }
   ],
   "edges": [
@@ -3581,6 +3594,48 @@
       "rel": "verifies",
       "to": "engineering_mindset",
       "note": "Proof of reality checks that the mindset produced a working result, not only a document."
+    },
+    {
+      "from": "engineering_mindset",
+      "rel": "constrains",
+      "to": "veracity_audit_gate",
+      "note": "Truth-seeking requires that a substantive claim be checked by a verifier who did not author it."
+    },
+    {
+      "from": "system_architecture",
+      "rel": "requires",
+      "to": "veracity_audit_gate",
+      "note": "An architecture or language-and-stack ADR is not reported or frozen as fact until an independent veracity audit passes."
+    },
+    {
+      "from": "proof_of_reality",
+      "rel": "requires",
+      "to": "veracity_audit_gate",
+      "note": "A reality-gate claim is not reported until a fresh-context verifier checks the evidence behind it."
+    },
+    {
+      "from": "user_facing_safety_gate",
+      "rel": "requires",
+      "to": "veracity_audit_gate",
+      "note": "Safety and residual-risk claims are independently checked against the primary standard before release."
+    },
+    {
+      "from": "veracity_audit_gate",
+      "rel": "verifies",
+      "to": "overview_estimate_audit",
+      "note": "An independent auditor rechecks the overview estimate's units, limiting cases, and size comparison."
+    },
+    {
+      "from": "veracity_audit_gate",
+      "rel": "verifies",
+      "to": "hardware_ci",
+      "note": "An independent auditor confirms Hardware CI was actually run and the reported result matches the command output."
+    },
+    {
+      "from": "veracity_audit_gate",
+      "rel": "fails_via",
+      "to": "fm_self_grade",
+      "note": "The audit fails when the author grades the author's own work."
     }
   ]
 }

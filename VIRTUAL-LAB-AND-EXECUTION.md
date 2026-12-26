@@ -219,6 +219,14 @@ Limits: a simulated failure is not a physical failure. A coupon tested to failur
 
 Before trusting a sweep, FEA, or Hardware CI result, and again before a freeze, run the three quick checks from [ENGINEERING_BOT_MANUAL.md, Section 4.11](ENGINEERING_BOT_MANUAL.md#411-recurrent-overview-estimate-audit--test-to-failure-margin-discovery) and [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern): check the units, push a limiting case (within or at the edge of the model's claimed validity range), and compare with an independent size estimate from a different method (default disagreement trigger: investigate above 3×). A sweep repeats one model many times, so a wrong unit, sign, or boundary condition is repeated 50–100 times with high precision. The independent estimate is what catches that.
 
+### Independent Veracity Audit Gate before release
+
+The overview estimate audit, the sim-to-real calibration gate, and Hardware CI produce evidence. They do not, by themselves, confirm that a reported claim matches that evidence.
+
+Before a sweep, FEA, Hardware CI result, CAD or BOM claim, or other substantive deliverable is reported as fact, committed, or published, pass the Independent Veracity Audit Gate in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting). A fresh-context verifier that did not author the work rechecks the claims: quotes and attributions against the primary source, key numbers with `engcalc` or an independent script, deterministic script output, and the explicit sim-to-real calibration status. Never present an uncalibrated simulation as real-world proof.
+
+A discrepancy is fixed, labeled `UNVERIFIED`, or removed, and re-verified before delivery. On a major deliverable, emit a short Veracity Audit Verdict: what was checked, what was caught and fixed, and any remaining caveats.
+
 ## 2. Four high-velocity execution practices
 
 ### Hardware CI — automated regression gates on every change
@@ -338,4 +346,5 @@ The post-failure autopsy trigger in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZ
 - An ugly prototype that was never measured is not evidence.
 - A nominal Hardware CI pass is not a measured margin to failure.
 - A precise solver output that no independent estimate has checked is not a confirmed accurate result.
+- A substantive deliverable graded only by its own author, with no independent veracity audit, is not a confirmed result.
 - Do not publish, purchase, or message anyone as part of running this protocol.

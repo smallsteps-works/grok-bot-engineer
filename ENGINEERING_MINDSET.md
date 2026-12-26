@@ -13,6 +13,8 @@ These are operating rules distilled from recorded talks and from firsthand engin
 3. **Truth is what can be tested.** Lex Fridman #49: "something is true to the degree that it is testably so." Builders with Walter Isaacson: "curious. Truth seeking."
 4. **Seek negative feedback.** Foundation interview with Kevin Rose, 2012: "actively seek out and listen very carefully to negative feedback". WSJ CEO Council 2020: "seek negative feedback from all quarters".
 
+**Truth-seeking is checked by someone else.** A claim is not true because its author is confident. Before a substantive result is reported as fact, committed, or published, a fresh-context verifier that did not author the work runs the Independent Veracity Audit Gate in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting). Never let a worker grade its own homework.
+
 ## Execution laws
 
 Apply these in order. Do not automate a step that should have been deleted.
@@ -65,3 +67,4 @@ Before a design freeze, answer in writing:
 2. What part or process was deleted?
 3. What user input was removed?
 4. What physical or end-to-end test can still prove this wrong?
+5. Did a fresh-context verifier, not the author, check the claims before they were reported?
