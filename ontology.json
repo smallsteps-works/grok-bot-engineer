@@ -49,21 +49,21 @@
     }
   ],
   "counts": {
-    "nodes": 124,
-    "edges": 254,
+    "nodes": 127,
+    "edges": 262,
     "by_relation": {
-      "constrains": 62,
-      "requires": 49,
-      "verifies": 35,
+      "constrains": 63,
+      "requires": 52,
+      "verifies": 36,
       "trades_off_against": 16,
-      "hands_off_to": 62,
+      "hands_off_to": 65,
       "fails_via": 30
     },
     "by_stage": {
       "0": 8,
       "1": 10,
-      "2": 54,
-      "3": 23,
+      "2": 56,
+      "3": 24,
       "4": 11,
       "5": 11,
       "6": 7

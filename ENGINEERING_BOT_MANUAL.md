@@ -284,7 +284,7 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 - **One-Button Operation:** Like pressing a single button to start self-driving, the user expresses their simple intent (*"Water the garden," "Grind for espresso," "Start"*) and all the coordinated engineering systems handle the complexity silently.
 
 ### 4.8 End-to-End Engineering Ontology (Stages 0–6)
-Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**124 nodes**, **254 typed edges**):
+Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**127 nodes**, **262 typed edges**):
 - **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
 - **Prevent Blind Spots:** Before freezing any subsystem or milestone, query the owning discipline's `constrains` and `trades_off_against` neighbor edges in [ontology.json](ontology.json) so mechanical, thermal, electrical, firmware, DFM, regulatory, and fulfillment interfaces are never missed.
 - **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.
