@@ -290,6 +290,8 @@ Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json
 - **Owner Authority:** If the ontology ever disagrees with an active skill or the project owner's own terms, the skill and the owner's terms win until they accept a change.
 
 ### 4.9 Verified Tool Playbooks & Mandatory 3-Step Tool Review Ritual
+For domain-by-domain open-source CLI/Python toolchains across all 13 ontology disciplines — including the open-source RTL-to-GDSII custom silicon stack (Yosys, Verilator, cocotb, OpenROAD, LibreLane, SkyWater 130nm / IHP SG13G2, KLayout, Magic, Xschem) and headless PCB-as-code (`kicad-cli`, `atopile`, `tscircuit`, `SKiDL`, `ngspice`) — see [tools/OPEN-SOURCE-TOOLCHAINS.md](tools/OPEN-SOURCE-TOOLCHAINS.md).
+
 Never guess CLI flags, units, or environment paths from memory. Follow [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) for literal, verified commands covering `engcalc`, CadQuery, FreeCAD, AnkusDrive, CalculiX, Gmsh, Blender, `trimesh`, numerical simulation, software/firmware verification, and benchtop physical testing. Every tool invocation follows the **Mandatory 3-Step Tool Review Ritual**:
 1. **Before First Use:** Read that tool's section in [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md) (exact command, interpreter/env var, known gotchas).
 2. **After Every Run:** Verify exit code, stdout/stderr, units, and output artifact validity deterministically — never assume success.

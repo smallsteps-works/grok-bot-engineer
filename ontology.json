@@ -1610,6 +1610,46 @@
         "hardware/06-hardware-failure-modes-and-red-teaming.md"
       ],
       "playbooks": []
+    },
+    {
+      "id": "pcb_ecad",
+      "name": "PCB layout and ECAD-as-code",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "Schematic capture, PCB layout, headless ERC/DRC, Gerber/BOM/STEP export, and code-first ECAD (KiCad CLI, atopile, tscircuit, SKiDL).",
+      "chapters": [
+        "hardware/04-ee-embedded-sensors-and-actuators.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md",
+        "tools/OPEN-SOURCE-TOOLCHAINS.md"
+      ]
+    },
+    {
+      "id": "silicon_eda",
+      "name": "Custom silicon (ASIC/FPGA) and open-source EDA",
+      "stage": 2,
+      "kind": "subdiscipline",
+      "summary": "RTL synthesis, HDL construction, verification, open foundry PDKs (SKY130, IHP SG13G2), and RTL-to-GDSII flows (Yosys, Verilator, cocotb, OpenROAD, LibreLane, KLayout, Magic, Xschem).",
+      "chapters": [],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md",
+        "tools/OPEN-SOURCE-TOOLCHAINS.md"
+      ]
+    },
+    {
+      "id": "rtl_gdsii_signoff",
+      "name": "RTL-to-GDSII and mixed-signal signoff",
+      "stage": 3,
+      "kind": "verification",
+      "summary": "Deterministic RTL linting, cocotb regression, formal proof (SymbiYosys), static timing, PVT corner SPICE, Magic/KLayout DRC, and Netgen LVS before tape-out.",
+      "chapters": [
+        "systems-and-ai/02-simulation-and-deterministic-verification.md"
+      ],
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md",
+        "tools/OPEN-SOURCE-TOOLCHAINS.md"
+      ]
     }
   ],
   "edges": [
@@ -3136,6 +3176,54 @@
       "rel": "fails_via",
       "to": "fm_precise_but_inaccurate",
       "note": "A repeatable check confirms the model it was given, not that the model's inputs are right."
+    },
+    {
+      "from": "electrical",
+      "rel": "hands_off_to",
+      "to": "pcb_ecad",
+      "note": "Board-level schematic, layout, and headless ERC/DRC."
+    },
+    {
+      "from": "electrical",
+      "rel": "hands_off_to",
+      "to": "silicon_eda",
+      "note": "Escalate to FPGA or open-PDK ASIC only when COTS/PCB cannot meet physics, power, or BOM targets."
+    },
+    {
+      "from": "pcb_ecad",
+      "rel": "requires",
+      "to": "spice",
+      "note": "Verify power stages, filters, and analog margins in SPICE before fab."
+    },
+    {
+      "from": "pcb_ecad",
+      "rel": "requires",
+      "to": "emi_esd",
+      "note": "Enforce return planes, clearances, and ESD protection before board release."
+    },
+    {
+      "from": "pcb_ecad",
+      "rel": "constrains",
+      "to": "dfm",
+      "note": "Board stackup, trace/space rules, and STEP envelope constrain enclosure and fab."
+    },
+    {
+      "from": "silicon_eda",
+      "rel": "requires",
+      "to": "rtl_gdsii_signoff",
+      "note": "Pass Verilator/cocotb, formal, STA, Magic/KLayout DRC, and Netgen LVS before tape-out."
+    },
+    {
+      "from": "rtl_gdsii_signoff",
+      "rel": "verifies",
+      "to": "silicon_eda",
+      "note": "Deterministic RTL-to-GDSII signoff verifies mask readiness, not physical silicon."
+    },
+    {
+      "from": "rtl_gdsii_signoff",
+      "rel": "hands_off_to",
+      "to": "proof_of_reality",
+      "note": "Physical silicon bring-up, shmoo plots, and benchtop measurement prove real hardware."
     }
   ]
 }

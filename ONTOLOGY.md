@@ -8,7 +8,7 @@ If it disagrees with an active skill or with the project owner's own terms, the 
 
 **Do not load this whole file on every task.** Enter at the stage you are in, read that stage's nodes, and follow only the edges that touch your decision. Specialists also pull the neighbor edges named in [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md). When a design is stuck, or a change must not regress, use [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md): the DoE virtual lab, sim-to-real calibration, Hardware CI, ICDs and hard budgets, ugly prototypes, and the scar-tissue failure-to-test loop.
 
-Graph size: **124 nodes**, **254 typed edges**.
+Graph size: **127 nodes**, **262 typed edges**.
 
 ## Relation types
 
@@ -16,7 +16,7 @@ Every edge has exactly one of these types. Direction matters.
 
 | Type | Meaning | Count |
 |---|---|---|
-| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 62 |
+| `constrains` | A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A. | 63 |
 | `requires` | A requires B: A cannot be completed, trusted, or released without B. | 46 |
 | `verifies` | A verifies B: A is evidence that B meets its stated criterion. A simulation verifies a model claim; only a physical or end-to-end measurement verifies a functional product claim. | 31 |
 | `trades_off_against` | A trades_off_against B: improving A tends to worsen B. The choice must be explicit and quantified. | 16 |
@@ -100,6 +100,8 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `actuators` | Actuators | subdiscipline | Motors, heaters, solenoids, and the force, torque, speed, and heat they can deliver. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [1-engcalc](tools/TOOL-PLAYBOOKS.md#1-engcalc) |
 | `electrical_safety` | Electrical and thermal safety | subdiscipline | Insulation, fusing, independent thermal cutoffs, and safe failure. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | — |
 | `emi_esd` | EMI, EMC, and ESD | subdiscipline | Emissions, immunity, grounding, shielding, and electrostatic discharge. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `pcb_ecad` | PCB layout and ECAD-as-code | subdiscipline | Schematic capture, PCB layout, headless ERC/DRC, Gerber/BOM/STEP export, and code-first ECAD (KiCad CLI, atopile, tscircuit, SKiDL). | `tools/TOOL-PLAYBOOKS.md`, `tools/OPEN-SOURCE-TOOLCHAINS.md` |
+| `silicon_eda` | Custom silicon (ASIC/FPGA) and open-source EDA | subdiscipline | RTL synthesis, HDL construction, verification, open foundry PDKs (SKY130, IHP SG13G2), and RTL-to-GDSII flows (Yosys, Verilator, cocotb, OpenROAD, LibreLane, KLayout, Magic, Xschem). | `tools/TOOL-PLAYBOOKS.md`, `tools/OPEN-SOURCE-TOOLCHAINS.md` |
 | `embedded` | Embedded, controls, and robotics | discipline | Real-time behavior that senses, decides, and acts on hardware. | `hardware/04-ee-embedded-sensors-and-actuators.md`, `systems-and-ai/03-software-and-embedded-architecture.md` | — |
 | `firmware` | Real-time firmware | subdiscipline | Timing, interrupts, startup, and bounded behavior on the controller. | `systems-and-ai/03-software-and-embedded-architecture.md`, `hardware/04-ee-embedded-sensors-and-actuators.md` | [6-software-and-firmware-verification](tools/TOOL-PLAYBOOKS.md#6-software-and-firmware-verification) |
 | `pid_mpc` | Feedback control: PID and MPC | subdiscipline | Closed-loop control used only where passive design cannot hold the metric. | `hardware/04-ee-embedded-sensors-and-actuators.md` | [3-numerical-physics-thermal-control-and-tolerance-simulation](tools/TOOL-PLAYBOOKS.md#3-numerical-physics-thermal-control-and-tolerance-simulation) |
@@ -138,6 +140,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `fea` | FEA | verification | Structural or thermal finite-element analysis of a meshed solid. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/02-mechanical-cad-tolerances-and-mechanisms.md` | [4-mesh-and-fea-gmsh--calculix](tools/TOOL-PLAYBOOKS.md#4-mesh-and-fea-gmsh--calculix) |
 | `cfd` | CFD | verification | Flow and conjugate heat-transfer simulation. No CFD solver is installed on the shared box. | `systems-and-ai/02-simulation-and-deterministic-verification.md`, `hardware/03-materials-thermal-and-contact-physics.md` | — |
 | `spice` | SPICE circuit simulation | verification | Circuit simulation. ngspice is not installed on the shared box. | `hardware/04-ee-embedded-sensors-and-actuators.md` | — |
+| `rtl_gdsii_signoff` | RTL-to-GDSII and mixed-signal signoff | verification | Deterministic RTL linting, cocotb regression, formal proof (SymbiYosys), static timing, PVT corner SPICE, Magic/KLayout DRC, and Netgen LVS before tape-out. | `tools/TOOL-PLAYBOOKS.md`, `tools/OPEN-SOURCE-TOOLCHAINS.md` |
 | `benchtop_test` | Cheap benchtop physical test | gate | A physical test, preferably under a small budget, of the number-one physics risk against the success metric. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
 | `evt` | EVT engineering validation | verification | Engineering builds that prove the design intent on real parts. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |
 | `dvt` | DVT design validation | verification | Design-intent builds that prove requirements, reliability, and compliance readiness. | `hardware/05-dfm-prototyping-and-path-to-production.md`, `hardware/06-hardware-failure-modes-and-red-teaming.md` | [7-benchtop-physical-test-and-measurement](tools/TOOL-PLAYBOOKS.md#7-benchtop-physical-test-and-measurement) |

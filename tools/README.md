@@ -2,6 +2,8 @@
 
 A stateless, parallel-safe CLI enforcing the **"No Mental Math"** rule for Engineering Grok Bots and human engineers. Every numeric claim is unit-checked in **Pint** and cross-checked against **Qalculate! (`qalc`)** so unit mismatches and arithmetic slips fail loudly (non-zero exit code) instead of quietly corrupting a design.
 
+> **Open-Source Engineering Toolchain Atlas (All 13 Ontology Domains):** See [OPEN-SOURCE-TOOLCHAINS.md](OPEN-SOURCE-TOOLCHAINS.md) for verified CLI/Python/headless open-source toolchains across every discipline (including RTL-to-GDSII custom silicon and code-first PCB/ECAD).
+>
 > **Full Engineering Tool Playbooks & 3-Step Review Ritual:** See [TOOL-PLAYBOOKS.md](TOOL-PLAYBOOKS.md) for literal, verified HOW-TO playbooks across `engcalc`, CadQuery, FreeCAD, AnkusDrive, CalculiX, Gmsh, Blender, `trimesh`, numerical simulation, software verification, and benchtop physical testing — plus the mandatory 3-step Tool Review Ritual (read before first use, verify exit code/units/output, patch gotchas).
 
 ---

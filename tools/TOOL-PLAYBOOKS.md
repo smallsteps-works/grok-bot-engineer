@@ -2,7 +2,7 @@
 
 Literal directions for the engineering tools on this shared computer, plus the benchtop measurement protocol. Review the matching playbook just in time. Do not re-read every playbook on every task.
 
-Index: [Repo home](../README.md) · [Manual](../ENGINEERING_BOT_MANUAL.md) · [Ontology](../ONTOLOGY.md) · [Team protocol](../TEAM-OPTIMIZATION-PROTOCOL.md) · [Virtual lab and execution](../VIRTUAL-LAB-AND-EXECUTION.md) · [Calculator setup](README.md)
+Index: [Repo home](../README.md) · [Manual](../ENGINEERING_BOT_MANUAL.md) · [Ontology](../ONTOLOGY.md) · [Team protocol](../TEAM-OPTIMIZATION-PROTOCOL.md) · [Open-Source Toolchain Atlas](OPEN-SOURCE-TOOLCHAINS.md) · [Virtual lab and execution](../VIRTUAL-LAB-AND-EXECUTION.md) · [Calculator setup](README.md)
 
 Inventory date: 2026-12-26. Commands below were run on this computer unless a line says otherwise.
 
@@ -459,6 +459,62 @@ python3 verify_hardware.py      # run in your CadQuery Python environment
 Gotcha: a CadQuery box is centered, so Z runs from `-height/2` to `+height/2`. A mating pin extruded from `z = 0` can miss the solid and report zero interference.
 
 Full procedure, hypotheses, calibration threshold, ICD tables, and the failure-log format: [VIRTUAL-LAB-AND-EXECUTION.md](../VIRTUAL-LAB-AND-EXECUTION.md).
+
+## 9. Open-Source EDA: Custom Silicon (RTL-to-GDSII) & PCB/ECAD/SPICE
+
+Status: **Install-on-Demand / Reference** (verify tool availability with `which <tool>` before invoking). Full 13-domain tool catalog: [OPEN-SOURCE-TOOLCHAINS.md](OPEN-SOURCE-TOOLCHAINS.md).
+
+### Digital RTL Lint, Simulation & Formal Gate (ASIC / FPGA)
+
+```bash
+# 1. Strict SystemVerilog lint (fail on warnings)
+verilator --lint-only -Wall top.sv
+
+# 2. Quick 4-state Verilog simulation (Icarus Verilog)
+iverilog -g2012 -o sim.vvp tb_top.sv top.sv && vvp sim.vvp
+
+# 3. Python cocotb regression suite (drives Verilator or Icarus)
+SIM=verilator pytest -q test_top.py
+
+# 4. Formal verification (SymbiYosys BMC + induction)
+sby -f top.sby
+
+# 5. RTL synthesis sanity check (Yosys)
+yosys -p "read_verilog -sv top.sv; synth -top top; stat"
+```
+
+### Automated RTL-to-GDSII ASIC Flow (LibreLane / OpenROAD / KLayout)
+
+```bash
+# Run full RTL-to-GDSII flow on SKY130 or IHP SG13G2 (Dockerized or Nix shell)
+librelane --dockerized config.json
+
+# Batch GDSII DRC verification (KLayout headless)
+klayout -b -r sky130A_mr.drc -rd input=runs/latest/final/gds/top.gds -rd report=drc.lyrdb
+
+# Batch LVS comparison (Netgen)
+netgen -batch lvs "extracted.spice top" "schematic.spice top" sky130A_setup.tcl lvs_report.out
+```
+
+### Headless PCB-as-Code & SPICE Verification Gate
+
+```bash
+# Code-first PCB compilation (atopile -> KiCad)
+ato build
+
+# KiCad headless ERC, DRC, Gerber & 3D STEP export (fail CI on any violation)
+kicad-cli sch erc --exit-code-violations --output erc.rpt board.kicad_sch
+kicad-cli pcb drc --exit-code-violations --output drc.rpt board.kicad_pcb
+kicad-cli pcb export step --subst-models --output board.step board.kicad_pcb
+
+# Batch SPICE simulation (ngspice)
+ngspice -b -o sim.log circuit.cir
+```
+
+Gotchas:
+- **Verilator is 2-state by default:** uninitialized `X` propagation can hide reset bugs — always pair with 4-state Icarus Verilog or `--x-initial unique`.
+- **Analog SPICE signoff:** never trust a single nominal corner; sweep Process-Voltage-Temperature (PVT) corners and component tolerances.
+- **PCB-to-Enclosure CI:** import `board.step` from `kicad-cli` directly into your CadQuery/FreeCAD enclosure interference check so tall capacitors, USB connectors, and mounting holes cannot collide.
 
 ## After a failure
 
