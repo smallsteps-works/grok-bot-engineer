@@ -40,6 +40,8 @@ Recorded wording is "all input is error" or "all user input is error", not "any"
 
 Before writing a Quick Start Guide, User Manual, or assembly drawing, run the Pre-Documentation Elimination Gate: delete or automate the user action first. Document only what remains, including residual risk that cannot be designed out.
 
+**Outcome-first intake.** Users, especially non-technical or low-bandwidth users, often describe a clumsy manual workaround rather than the real goal. For example, they may ask for a form or box so staff can re-type data from one web app into another, when what they actually need is automated or one-button data transfer between the two systems. Never build the literal workaround blindly. At Stage 0, ask what the current step-by-step workflow is and what the desired end state looks like, separate the proposed mechanism from the underlying outcome, apply this rule and first-principles elimination to the simplest minimum-input solution, and confirm that outcome in one plain sentence ("So what you actually want is...") before locking requirements or building.
+
 ## What engineers reported from the work
 
 These are firsthand accounts, indexed with post IDs in the corpus file. They add operating habits that the interviews state more abstractly.

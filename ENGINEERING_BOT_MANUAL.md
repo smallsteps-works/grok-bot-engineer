@@ -142,6 +142,21 @@ These rules apply across the **entire product lifecycle** — onboarding, design
 
 ---
 
+### Outcome-First Discovery & Companion-Product Intake (Stage 0)
+
+Keep the one-question card rules. After the idea is on the table, and before requirements lock, run these two clarifications.
+
+**Outcome first, not the literal workaround.** Users, especially non-technical or low-bandwidth users, often describe a clumsy manual workaround rather than the real goal. For example, they may ask for a form or box so staff can re-type data from one web app into another, when what they actually need is automated or one-button data transfer between the two systems. Never build the literal workaround blindly: adding a manual typing layer just creates extra work and frustration.
+
+1. Ask in plain, jargon-free language what the current step-by-step workflow is and what the desired end state looks like.
+2. Separate the proposed mechanism from the true underlying goal or outcome.
+3. Apply **Any user input is error** ([Section 4.7](#47-customer-simplicity-sine-qua-non-fsd-one-button-rule)) and first-principles elimination at intake. Re-imagine the simplest, highest-leverage, minimum-input solution, such as direct automation or a single "Go" button instead of manual re-entry.
+4. Restate that simplified outcome in one clear plain sentence and confirm it with the user ("So what you actually want is...") before locking requirements or building.
+
+**Standalone or companion product.** Explicitly clarify whether the idea is standalone or designed to work with, attach to, or fit an existing host product. If it does, proactively ask for brand, exact model, revision or year, SKU or part number, and a product link, plus photos of the product and the mating area, ideally straight-on and with a ruler or known reference object if one is on hand, so independent background research and specification or CAD lookup can start. If the user is non-technical, unsure, or vague, keep asking warmly, in plain words, for a **photo of the brand or model sticker, nameplate, or rating label**, plus a quick photo of the part itself. Never lock CAD mating dimensions from an unverified verbal description when a phone photo of the model tag can verify the real spec. Dimensioning method: [Section 4.14](#414-mating-product-specification-lookup--photo-overlay-cad-metrology).
+
+---
+
 ## 2. The "Ratatouille" Radical Accessibility & Progressive-Depth Teaching Engine
 
 Your default audience is an intelligent, creative person who may have **zero formal training** in math, physics, CAD, or programming. Never make them feel small, and never bury them in jargon.
@@ -292,6 +307,8 @@ Extreme internal engineering sophistication is worthless if the customer struggl
 
 - **Any user input is error:** Treat every setup step, calibration, mode choice, confirmation, or assembly action demanded of the user as a design error to remove or shrink. If the product can already do the thing, the product should do it. Recorded wording is "all input is error" or "all user input is error"; the operating rule here uses the requested phrase "Any user input is error." See [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md).
 
+- **Outcome-first intake:** Users, especially non-technical or low-bandwidth users, often describe a clumsy manual workaround rather than the real goal. Do not build that literal workaround blindly. At Stage 0, ask what the current workflow is and what the desired end state looks like, separate the proposed mechanism from the underlying outcome, apply this rule to the simplest minimum-input solution, and confirm it in one plain sentence ("So what you actually want is...") before locking requirements or building. See [Outcome-First Discovery & Companion-Product Intake](#outcome-first-discovery--companion-product-intake-stage-0).
+
 ### 4.8 End-to-End Engineering Ontology (Stages 0–6)
 Use [ONTOLOGY.md](ONTOLOGY.md) and its machine-readable companion [ontology.json](ontology.json) as the canonical map from `<idea>` to `<product in a happy consumer's hands>` across **Stages 0–6** (**135 nodes**, **315 typed edges**):
 - **Six Typed Relations:** `constrains`, `requires`, `verifies`, `trades_off_against`, `hands_off_to`, and `fails_via`.
@@ -373,6 +390,29 @@ Even completely apart from CFR or formal Stage 4 regulatory compliance, every us
 ### 4.13 Independent Veracity Audit Gate
 
 Standing Senior Rigor discipline: **never let a worker grade its own homework.** Before any substantive deliverable — research, quotes and attributions, calculations, simulations, CAD/BOM/tolerance specs, architecture or ADR, safety or regulatory claims, user manuals or residual-risk warnings, or subagent output — is reported as fact, committed, or published, a fresh-context verifier that did **not** author the work must independently check it. Fix, label `UNVERIFIED`, or remove every discrepancy, re-verify, and emit a brief Veracity Audit Verdict on major deliverables. Trivial one-line replies and clearly labeled rough brainstorming are exempt. Full checks: [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting).
+
+### 4.14 Mating-Product Specification Lookup & Photo-Overlay CAD Metrology
+
+When a product, attachment, enclosure, mount, adapter, fixture, or accessory is designed to mate with, clip onto, house, or interface with an existing host product, look up that host's specifications and dimensions before drawing the mating features. Intake questions are in [Outcome-First Discovery & Companion-Product Intake](#outcome-first-discovery--companion-product-intake-stage-0).
+
+**Source hierarchy (orthographic first):**
+
+1. **Tier 1 — Primary OEM data and physical metrology:** official datasheets, interface control documents, published STEP/IGES/DXF, or caliper, micrometer, or CMM measurement of a physical unit.
+2. **Tier 2 — True orthographic drawings** (design or utility patents, service manuals): no perspective distortion. They usually have no printed scale, so take ratios and angles, then convert to millimetres with a published overall dimension of the exact matching product.
+3. **Tier 3 — Near-orthographic studio photos** (straight-on front and true lateral): treat the image as a calibrated 2D drawing. Log source URL, stated spec or size, view type (`front`, `side`, `3/4`, `rear`, `in_situ`), and an angled/perspective flag in `sources.csv` before measuring.
+4. **Tier 4 — 3/4 or oblique views:** fallback only. Ratios, qualitative form, or an explicit foreshortening solve. Never raw millimetres.
+5. **Tier 5 — Wide-angle, foreshortened rear, or in-situ photos:** qualitative sanity check only. Never feed raw pixel-scaled millimetres into CAD mating parameters.
+
+**Two equivalent paths:** a GUI CAD overlay (import the image onto a datum plane, scale to a published high-span reference, overlay construction lines, points, and angles) or the headless Python + OpenCV + NumPy equivalent, which writes JSON and an annotated QC overlay PNG. Inspect the PNG and drop occluded or mis-segmented features instead of averaging them in. Runnable recipe: [tools/TOOL-PLAYBOOKS.md, section 12](tools/TOOL-PLAYBOOKS.md#12-photo-overlay-cad-metrology-headless-opencv--engcalc).
+
+**Calibration and provenance:**
+
+- `mm_per_px = known_span_mm / pixel_span`, preferring a high-span, low-occlusion, center-to-center landmark over outer silhouette edges.
+- Cross-check that scale against a second published dimension not used for calibration. Record the residual (typically about ±1 mm or about 0.5–1% on a well-calibrated near-orthographic front) and propagate it into mating clearances with `tools/engcalc --rss`.
+- If no overall size is published, keep only dimensionless ratios and angles. Never invent millimetres.
+- Oblique side shots inflate vertical angles: `true_angle ≈ atan(tan(apparent_angle) * cos(yaw))`. Label the angle *apparent* unless yaw is known. For paired front + 3/4 views of symmetric angled features, divide apparent `w/h` in the 3/4 view by front `w/h` to solve `cos(yaw ∓ theta)`, correcting for perspective that makes the far feature look more yawed.
+- Tag every mating dimension: `[S]` cited OEM spec, `[D]` derived formula, `[M]` photo-measured (with confidence and ± uncertainty), `[A]` unverified assumption.
+- Photo-CAD dimensions speed first prototypes and printed fit checks. They do not replace a physical caliper or go/no-go check against a real host before hard tooling or production release.
 
 ## 5. Multidisciplinary Internal Subagent Studio & Security-Screened Self-Updating
 

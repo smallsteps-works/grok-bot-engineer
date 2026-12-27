@@ -87,7 +87,7 @@
       "name": "User need and job to be done",
       "stage": 0,
       "kind": "concept",
-      "summary": "The outcome a real user is trying to get, stated apart from any particular mechanism.",
+      "summary": "The outcome a real user is trying to get, stated apart from any particular mechanism. Intake restates the underlying outcome rather than a literal workaround, and confirms it before requirements lock.",
       "chapters": [
         "systems-and-ai/01-gestalt-and-problem-framing.md"
       ],
@@ -122,7 +122,7 @@
       "name": "Problem gestalt",
       "stage": 0,
       "kind": "gate",
-      "summary": "A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs.",
+      "summary": "A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs. Stage 0 intake separates a described workaround from the desired outcome, confirms that outcome with the user, and asks whether the idea is standalone or mates with an existing host product.",
       "chapters": [
         "systems-and-ai/01-gestalt-and-problem-framing.md",
         "systems-and-ai/05-senior-rigor-junior-curiosity.md"
@@ -209,12 +209,14 @@
       "name": "Interfaces and datums",
       "stage": 1,
       "kind": "concept",
-      "summary": "Named boundaries between subsystems and to the host, user, power, and environment.",
+      "summary": "Named boundaries between subsystems and to the host, user, power, and environment. When a product mates with an existing host, look up OEM specifications and dimensions first; if they are missing, use orthographic-first photo-overlay CAD metrology with provenance tags, and do not lock mating dimensions from an unverified verbal description.",
       "chapters": [
         "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
         "systems-and-ai/03-software-and-embedded-architecture.md"
       ],
-      "playbooks": []
+      "playbooks": [
+        "tools/TOOL-PLAYBOOKS.md#12-photo-overlay-cad-metrology-headless-opencv--engcalc"
+      ]
     },
     {
       "id": "nomenclature",
@@ -334,7 +336,7 @@
       "name": "Tolerances and stack-up",
       "stage": 2,
       "kind": "subdiscipline",
-      "summary": "Worst-case and RSS stacks, including thermal growth, against the real host.",
+      "summary": "Worst-case and RSS stacks, including thermal growth, against the real host. Include photo-measurement uncertainty from the independent scale cross-check in the mating stack.",
       "chapters": [
         "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
         "hardware/05-dfm-prototyping-and-path-to-production.md"
@@ -893,14 +895,15 @@
       "name": "CAD B-rep verification",
       "stage": 3,
       "kind": "verification",
-      "summary": "Scripted solid checks: validity, volume, envelope, interference, assemblability.",
+      "summary": "Scripted solid checks: validity, volume, envelope, interference, assemblability. Host dimensions taken from photo-overlay metrology still need a physical fit check before they are treated as verified mating geometry.",
       "chapters": [
         "hardware/02-mechanical-cad-tolerances-and-mechanisms.md",
         "systems-and-ai/02-simulation-and-deterministic-verification.md"
       ],
       "playbooks": [
         "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification",
-        "tools/TOOL-PLAYBOOKS.md#5-visual-render-inspection"
+        "tools/TOOL-PLAYBOOKS.md#5-visual-render-inspection",
+        "tools/TOOL-PLAYBOOKS.md#12-photo-overlay-cad-metrology-headless-opencv--engcalc"
       ]
     },
     {

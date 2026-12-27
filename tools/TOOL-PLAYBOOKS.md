@@ -230,7 +230,6 @@ $FREECADCMD -c "import Part; s=Part.Shape(); s.read('box.step'); print(s.Volume,
 
 Verified on the CadQuery STEP: volume 1000, valid, bounding box 20 × 10 × 5. FreeCAD prints STEP-loading trace lines; read the printed numbers, and check the exit code.
 
-
 ### AnkusDrive (FreeCAD CLI)
 
 AnkusDrive 0.6.0 is installed, but it does not find FreeCAD by itself. Set the bundled FreeCAD path.
@@ -583,6 +582,189 @@ Gotchas:
 - **Device choice:** pass `device="cpu"` explicitly on hosts without an NVIDIA GPU. GPU performance claims from posts or vendors are unverified here.
 - **License:** Warp is Apache-2.0, but the wheel bundles third-party components (CUDA runtime pieces, LLVM, and others) under their own licenses listed in the package.
 - A Warp result is a model. Calibrate contact, friction, and damping against a physical measurement before trusting it (sim-to-real gate).
+
+## 12. Photo-Overlay CAD Metrology (Headless OpenCV + `engcalc`)
+
+Use this when a product must mate with an existing host and the needed host dimensions are not in an OEM datasheet, interface drawing, published CAD file, or a physical measurement. Treat a near-orthographic photo as a calibrated 2D drawing: overlay landmarks, scale from a known span, and cross-check against a second published dimension. Full protocol: [ENGINEERING_BOT_MANUAL.md, section 4.14](../ENGINEERING_BOT_MANUAL.md#414-mating-product-specification-lookup--photo-overlay-cad-metrology).
+
+Interpreter: system `python3` (OpenCV 5.0.0 and NumPy 2.5.5). The engineering calculator venv does not include OpenCV.
+
+Two equivalent paths:
+
+- **GUI CAD overlay:** import a near-orthographic image onto a datum plane (for example a FreeCAD image plane), scale it to a published high-span reference, and overlay construction lines, points, and angle constraints in the sketch.
+- **Headless scripted overlay:** the same calibrated measurement in Python + OpenCV + NumPy, with JSON output and an annotated QC PNG. Inspect the PNG and drop occluded or mis-segmented features instead of averaging them in.
+
+Log each source in `sources.csv` before measuring: source URL, stated spec or size, view type (`front`, `side`, `3/4`, `rear`, `in_situ`), and an `angled/perspective` flag.
+
+```bash
+# Run from a scratch directory. System python3 has OpenCV; the engcalc venv does not.
+python3 - << 'PY'
+#!/usr/bin/env python3
+"""Photo-overlay CAD metrology: calibrate on a center-to-center span,
+cross-check a second published dimension, and write an annotated QC overlay.
+
+The demo builds a synthetic near-orthographic front so it runs with no downloads.
+On a real photo, replace the synthetic image with the logged source image and
+use the same landmark, calibration, cross-check, and overlay steps.
+Requires Python 3 with OpenCV and NumPy (system python3 on this computer).
+"""
+import json
+import math
+import sys
+
+import cv2
+import numpy as np
+
+W, H = 900, 500
+img = np.full((H, W, 3), 245, np.uint8)
+cv2.rectangle(img, (80, 60), (820, 340), (40, 40, 40), -1)      # filled outer silhouette
+cv2.circle(img, (280, 190), 88, (245, 245, 245), -1)            # left aperture
+cv2.circle(img, (620, 190), 88, (245, 245, 245), -1)            # right aperture
+cv2.rectangle(img, (410, 286), (490, 318), (245, 245, 245), -1)  # mating slot cutout
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+ink = (gray < 200).astype(np.uint8) * 255
+
+# Outer silhouette from the extreme ink pixels.
+ys, xs = np.where(ink > 0)
+outer_left, outer_right = int(xs.min()), int(xs.max())
+outer_top, outer_bottom = int(ys.min()), int(ys.max())
+
+# Aperture centers: enclosed light regions (the two round openings).
+# Center-to-center cancels edge-threshold bias that outer silhouettes carry.
+holes = cv2.bitwise_not(ink)
+n, labels, stats, cents = cv2.connectedComponentsWithStats(holes, connectivity=4)
+centers = []
+for i in range(1, n):
+    x, y, w, h, area = stats[i]
+    if area < 500 or x == 0 or y == 0 or x + w >= W or y + h >= H:
+        continue  # skip background and specks
+    if 0.75 <= w / max(h, 1) <= 1.25 and area > 2000:
+        centers.append((float(cents[i][0]), float(cents[i][1]), int(area)))
+centers.sort(key=lambda c: c[0])
+if len(centers) < 2:
+    sys.exit("need two aperture centers for center-to-center calibration")
+left_c, right_c = centers[0], centers[-1]
+
+# Mating slot: the small light cutout between the apertures, below them.
+slot_mask = np.zeros_like(ink)
+slot_mask[286:319, 410:491] = (gray[286:319, 410:491] > 200).astype(np.uint8) * 255
+sy, sx = np.where(slot_mask > 0)
+slot_left, slot_right = int(sx.min()), int(sx.max())
+slot_top, slot_bottom = int(sy.min()), int(sy.max())
+
+known_span_mm = 68.0          # published center-to-center reference [S]
+check_stated_mm = 147.4       # second published dimension, not used to calibrate [S]
+px_span = math.hypot(right_c[0] - left_c[0], right_c[1] - left_c[1])
+mm_per_px = known_span_mm / px_span
+
+check_px = float(outer_right - outer_left)
+check_measured_mm = check_px * mm_per_px
+residual_mm = check_measured_mm - check_stated_mm
+residual_pct = 100.0 * residual_mm / check_stated_mm
+
+slot_px = float(slot_right - slot_left)
+slot_mm = slot_px * mm_per_px
+slot_unc_mm = abs(residual_mm / check_stated_mm) * slot_mm
+
+apparent_deg, yaw_deg = 18.0, 32.0
+true_deg = math.degrees(
+    math.atan(math.tan(math.radians(apparent_deg)) * math.cos(math.radians(yaw_deg)))
+)
+
+front_wh, near_wh, far_wh = 1.50, 1.32, 1.04
+rn = min(near_wh / front_wh, 1.0)
+rr = min(far_wh / front_wh, 1.0)
+a = math.degrees(math.acos(rn))
+c = math.degrees(math.acos(rr))
+yaw_solved = (a + c) / 2.0
+theta_solved = (c - a) / 2.0
+
+overlay = img.copy()
+cv2.line(overlay, (int(round(left_c[0])), int(round(left_c[1]))),
+         (int(round(right_c[0])), int(round(right_c[1]))), (0, 140, 255), 2)
+for cx, cy, _ in (left_c, right_c):
+    cv2.circle(overlay, (int(round(cx)), int(round(cy))), 6, (0, 140, 255), -1)
+cv2.line(overlay, (outer_left, 36), (outer_right, 36), (200, 80, 0), 2)
+cv2.line(overlay, (outer_left, 30), (outer_left, 42), (200, 80, 0), 2)
+cv2.line(overlay, (outer_right, 30), (outer_right, 42), (200, 80, 0), 2)
+cv2.rectangle(overlay, (slot_left, slot_top), (slot_right, slot_bottom), (0, 0, 210), 2)
+
+captions = [
+    "orange: center-to-center calibration span    blue: overall-width cross-check    red: mating slot",
+    f"cal {px_span:.1f} px = {known_span_mm:.1f} mm [S] -> {mm_per_px:.5f} mm/px",
+    f"cross-check {check_measured_mm:.2f} mm vs stated {check_stated_mm:.2f} mm [S]  residual {residual_mm:+.2f} mm ({residual_pct:+.2f}%)",
+    f"slot [M] {slot_mm:.2f} +/- {slot_unc_mm:.2f} mm    inspect this overlay and drop occluded or mis-segmented features",
+]
+for i, text in enumerate(captions):
+    cv2.putText(overlay, text, (18, 372 + i * 28), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (20, 20, 20), 1, cv2.LINE_AA)
+
+cv2.imwrite("photo_overlay_qc.png", overlay)
+result = {
+    "mm_per_px": round(mm_per_px, 6),
+    "calibration": {
+        "known_span_mm": known_span_mm,
+        "pixel_span": round(px_span, 3),
+        "landmark": "center-to-center",
+        "provenance": "[S]",
+    },
+    "cross_check": {
+        "stated_mm": check_stated_mm,
+        "measured_mm": round(check_measured_mm, 3),
+        "residual_mm": round(residual_mm, 3),
+        "residual_pct": round(residual_pct, 3),
+        "provenance": "[S]",
+    },
+    "slot_mm": {
+        "value": round(slot_mm, 3),
+        "uncertainty_mm": round(slot_unc_mm, 3),
+        "provenance": "[M]",
+    },
+    "oblique_angle": {
+        "apparent_deg": apparent_deg,
+        "yaw_deg": yaw_deg,
+        "true_deg": round(true_deg, 3),
+        "label": "apparent unless yaw is known",
+    },
+    "paired_view": {
+        "yaw_deg": round(yaw_solved, 3),
+        "theta_deg": round(theta_solved, 3),
+        "note": "uncorrected for perspective; the far feature can look more yawed",
+    },
+    "overlay": "photo_overlay_qc.png",
+}
+with open("photo_overlay_qc.json", "w") as fh:
+    json.dump(result, fh, indent=2)
+print(json.dumps(result, indent=2))
+if abs(residual_pct) > 2.0:
+    print("CROSS-CHECK FAIL: residual above 2%; do not lock mating dimensions", file=sys.stderr)
+    sys.exit(2)
+print("CROSS-CHECK PASS")
+PY
+# Run from the repository root if engcalc is addressed as ./tools/engcalc
+E=./tools/engcalc
+$E --expr "atan(tan(18 deg) * cos(32 deg))"
+$E --rss 16.0mm,0.065mm 0mm,0.20mm
+```
+
+Verified demo output (synthetic near-orthographic front, 2026-12-26):
+
+- Calibration: center-to-center span 340.0 px = 68.0 mm `[S]` → `0.20000 mm/px`.
+- Independent cross-check: overall width 148.00 mm measured vs 147.40 mm stated `[S]`, residual **+0.60 mm (+0.41%)**.
+- Mating slot `[M]`: **16.00 ± 0.07 mm**, uncertainty scaled from that residual.
+- Oblique angle: apparent 18° at 32° yaw → true **15.405°**. `engcalc` agrees: `0.2688751737 rad`.
+- Paired front + 3/4 solve on the illustrative ratios: camera yaw **37.232°**, feature angle **8.874°**, before any perspective correction.
+- Writes `photo_overlay_qc.json` and `photo_overlay_qc.png`. Exit 0 and `CROSS-CHECK PASS` when the residual is within 2%.
+
+Rules that the script does not replace:
+
+- Prefer a high-span, low-occlusion, center-to-center landmark. Outer silhouette edges carry threshold and stroke bias.
+- Cross-check `mm_per_px` against a second published dimension that was not used for calibration. Propagate the residual into mating clearances with `engcalc --rss`.
+- If no overall size is published, keep only dimensionless ratios and angles. Never invent millimetres.
+- Oblique side shots inflate vertical angles: `true_angle ≈ atan(tan(apparent_angle) * cos(yaw))`. Label the angle *apparent* unless yaw is known.
+- For paired front + 3/4 views of symmetric angled features, divide each feature's apparent `w/h` in the 3/4 view by its front `w/h` to get `cos(yaw ∓ theta)`. Perspective can make the far feature look more yawed.
+- Tag every mating dimension: `[S]` cited OEM spec, `[D]` derived formula, `[M]` photo-measured (with confidence and ± uncertainty), `[A]` unverified assumption.
+- Photo-CAD dimensions speed a first prototype and a printed fit check. They do not replace a caliper or go/no-go check against a real host before hard tooling or production release.
 
 ## After a failure
 
