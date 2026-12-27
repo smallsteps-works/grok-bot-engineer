@@ -87,7 +87,7 @@
       "name": "User need and job to be done",
       "stage": 0,
       "kind": "concept",
-      "summary": "The outcome a real user is trying to get, stated apart from any particular mechanism. Intake restates the underlying outcome rather than a literal workaround, and confirms it before requirements lock.",
+      "summary": "The outcome a real user is trying to get, stated apart from any particular mechanism. Intake restates the underlying outcome rather than a literal workaround, and confirms it before requirements lock. For an unresolved issue, find why it remains unresolved and separate symptoms from the fundamental bottleneck.",
       "chapters": [
         "systems-and-ai/01-gestalt-and-problem-framing.md"
       ],
@@ -98,7 +98,7 @@
       "name": "Human-impact framing",
       "stage": 0,
       "kind": "concept",
-      "summary": "How the idea could help people, and whether pursuing it is worth the effort. Standing rule: explore realistic benefit to humanity before committing.",
+      "summary": "How the idea could help people, and whether pursuing it is worth the effort. Standing rule: explore realistic benefit to humanity before committing. For a novel uplift or protection idea, name who is uplifted or what good is protected and how the world is measurably better if it works, while protecting the spark and stress-testing it from first principles.",
       "chapters": [
         "systems-and-ai/01-gestalt-and-problem-framing.md",
         "systems-and-ai/05-senior-rigor-junior-curiosity.md"
@@ -122,7 +122,7 @@
       "name": "Problem gestalt",
       "stage": 0,
       "kind": "gate",
-      "summary": "A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs. Stage 0 intake separates a described workaround from the desired outcome, confirms that outcome with the user, and asks whether the idea is standalone or mates with an existing host product.",
+      "summary": "A short restatement of the intended outcome, the constraints actually set, and what working would look like, taken from the owner's own inputs. Stage 0 intake separates a described workaround from the desired outcome, confirms that outcome with the user, and asks whether the idea is standalone or mates with an existing host product. Classify the idea as a novel uplift or protection idea, an unresolved-issue idea, or a hybrid; investigate it with the user while running massive background research in parallel; and guide vision development by that track before requirements lock.",
       "chapters": [
         "systems-and-ai/01-gestalt-and-problem-framing.md",
         "systems-and-ai/05-senior-rigor-junior-curiosity.md"
