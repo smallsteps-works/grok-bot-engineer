@@ -766,6 +766,76 @@ Rules that the script does not replace:
 - Tag every mating dimension: `[S]` cited OEM spec, `[D]` derived formula, `[M]` photo-measured (with confidence and ± uncertainty), `[A]` unverified assumption.
 - Photo-CAD dimensions speed a first prototype and a printed fit check. They do not replace a caliper or go/no-go check against a real host before hard tooling or production release.
 
+## 13. Agentic PCB Automation & KiCad 10 Headless Checks (Kelvin & `kicad-tools`)
+
+Use **Kelvin (`kelvin-cli`)** for fast Rust-backed KiCad 10 file edits, stdio MCP sessions, ngspice schematic checks, and `pcb xray` / `fab check` workflows. Use **`kicad-tools` (`kct`)** for pure-Python headless PCB CI (`kct check` without `kicad-cli`), high-voltage creepage/clearance censuses (`kct creepage`), impedance checks, and tapeout readiness.
+
+```bash
+# Kelvin (Linux x86_64 release tarball, GPL-3.0)
+# Extract Kelvin-linux-x86_64.tar.xz (use Python tarfile r:xz if xz binary is absent)
+./Kelvin/kelvin-cli version
+./Kelvin/kelvin-cli mcp /path/to/kicad-project     # stdio MCP server in file mode (no GUI needed)
+./Kelvin/kelvin-cli fab check project.kicad_pro fab_out/
+
+# kicad-tools (MIT, pure-Python CLI)
+pip install kicad-tools
+kct --version
+kct check board.kicad_pcb                           # pure-Python DRC without kicad-cli
+kct creepage board.kicad_pcb --format json          # HV surface-path creepage/clearance census
+kct tapeout-sign-off board.kicad_pcb
+```
+
+Checked 2026-12-28: `Kelvin/kelvin-cli` v0.2.8 ran `version` and `--help` headlessly on Linux; `kicad-tools` 0.39.0 installed in a clean venv and ran `kct --version` and `kct --help`.
+
+Gotchas:
+
+- Kelvin 0.2.x is an active beta and `kicad-tools` 0.39.x moves quickly; always run canonical `kicad-cli sch erc` and `kicad-cli pcb drc` before fab release.
+- Kelvin's Linux tarball is `.tar.xz` and does not modify `PATH`; call `Kelvin/kelvin-cli` by path.
+
+## 14. Multi-Kernel CAD Package Management & Digital Thread (PartCAD)
+
+Use **PartCAD (`pc`)** when a mechanical assembly spans multiple CAD kernels (CadQuery, build123d, OpenSCAD, STEP) and needs versioned Git dependencies, parameterized part catalogs (`partcad.yaml`), and automated BOM/test generation.
+
+```bash
+pip install partcad
+pc --no-ansi --offline list
+pc --no-ansi inspect <part_or_assembly>
+pc --no-ansi render <part_or_assembly>
+```
+
+Checked 2026-12-28: `partcad` 0.10.152 installed cleanly in a scratch venv and ran `pc --no-ansi --help`.
+
+Gotchas:
+
+- `pc` emits Rich ANSI formatting by default; always pass `--no-ansi` in CI or agent logs, and avoid truncating stdout with `| head` under `set -o pipefail` (Python Rich raises `BrokenPipeError`).
+- Pass `--offline` in air-gapped or deterministic CI runs so `pc` does not auto-fetch public index repositories.
+
+## 15. Thin-Film Optics, RCWA & Waveguide Modes (EMpy)
+
+Use **EMpy (`ElectroMagneticPython`)** for fast Python/SciPy thin-film multilayer transfer-matrix sweeps, RCWA diffraction gratings, and 2D dielectric waveguide mode solving before escalating to 3D FDTD (MEEP).
+
+```bash
+pip install ElectroMagneticPython
+python3 -c "
+import numpy as np
+from EMpy.materials import IsotropicMaterial, RefractiveIndex
+from EMpy.transfer_matrix import IsotropicTransferMatrix
+from EMpy.utils import Multilayer, Layer
+air = IsotropicMaterial('air', n0=RefractiveIndex(n0_const=1.0))
+glass = IsotropicMaterial('glass', n0=RefractiveIndex(n0_const=1.5))
+ml = Multilayer([Layer(air, np.inf), Layer(glass, np.inf)])
+sol = IsotropicTransferMatrix(ml, theta_inc=0.0).solve(np.array([1.55e-6]))
+print('Rp:', round(float(sol.Rp[0]), 6), 'Rs:', round(float(sol.Rs[0]), 6), 'Tp:', round(float(sol.Tp[0]), 6))
+"
+```
+
+Checked 2026-12-28 on `ElectroMagneticPython` 3.0.2: air-to-glass (`n=1.0 -> 1.5`, `1.55 um`, normal incidence) returned exact analytical Fresnel values `Rp=0.04, Rs=0.04, Tp=0.96`.
+
+Gotchas:
+
+- `IsotropicTransferMatrix.solve()` returns polarization-split arrays `sol.Rp`, `sol.Rs`, `sol.Tp`, `sol.Ts` (not `sol.R`/`sol.T`), and expects wavelengths as a NumPy array in meters.
+- Always verify a known analytical limit (e.g., normal-incidence Fresnel reflectance `((n2-n1)/(n2+n1))^2` or Brewster angle) before trusting a multilayer coating or RCWA sweep.
+
 ## After a failure
 
 1. Record the command, exit code, and stderr.
