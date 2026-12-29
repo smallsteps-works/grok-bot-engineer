@@ -836,6 +836,39 @@ Gotchas:
 - `IsotropicTransferMatrix.solve()` returns polarization-split arrays `sol.Rp`, `sol.Rs`, `sol.Tp`, `sol.Ts` (not `sol.R`/`sol.T`), and expects wavelengths as a NumPy array in meters.
 - Always verify a known analytical limit (e.g., normal-incidence Fresnel reflectance `((n2-n1)/(n2+n1))^2` or Brewster angle) before trusting a multilayer coating or RCWA sweep.
 
+## 16. Electronic Component 3D Library (Electronic Parts 3D)
+
+Use **Electronic Parts 3D** (`sin1n24/electronic-parts-3d`, library v1.14.0, 2026-12-28) when an enclosure, bracket, panel, or fixture has to fit a real switch, connector, battery holder, servo, sensor, or board. Import the component STEP instead of guessing its shape. It holds 303 parts: 239 unofficial models drawn from public datasheets (STEP and STL) and 64 M5Stack outlines taken from the official `m5stack/M5_Hardware` files (STL and colored 3MF, no STEP).
+
+```bash
+# Scratch directory only. Shallow clone is about 511 MB.
+git clone --depth 1 https://github.com/sin1n24/electronic-parts-3d.git
+
+$CAD_PYTHON - << 'PY'
+import cadquery as cq, json
+lib = json.load(open('electronic-parts-3d/データ/library.json'))
+part = next(p for p in lib['parts'] if p['id'] == 'esp32_wroom32e')
+print(part['id'], 'grade', part['grade'], 'measured_on_real_part', part['verification']['measured_on_real_part'])
+s = cq.importers.importStep('electronic-parts-3d/' + part['files']['step'][0])
+bb = s.val().BoundingBox()
+print('solids', len(s.solids().vals()), 'valid', s.val().isValid())
+print('bbox mm', round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3), 'zmin', round(bb.zmin, 3))
+for d in part['dimensions'][:3]:
+    print('catalog', d['name'], d['nominal'], '+/-', d['tolerance'])
+PY
+```
+
+Checked 2026-12-29 at commit `0fee7c1` with CadQuery 2.8.0. The block above printed `grade A`, `measured_on_real_part False`, `solids 50 valid True`, and `bbox mm 18.0 25.5 3.1 zmin 0.0`, matching the catalog width 18.0, length 25.5, and overall height 3.1 mm and the Espressif ESP32-WROOM-32E datasheet (18.0 x 25.5 x 3.1 mm). All 265 STEP files imported as valid shapes. The Raspberry Pi Pico model is 21.000 mm wide with a 51 mm body; its 52.300 mm Y extent includes the 1.3 mm USB overhang, which agrees with the Pico datasheet (51 x 21 mm, micro-USB overhanging the top edge).
+
+Gotchas:
+
+- Nothing in the 239 drawn parts has been checked against a physical part: `measured_on_real_part` is `false` for every one. Treat the models as datasheet geometry, and measure the real part before cutting tooling or releasing a case.
+- Read the grade in `データ/library.json` first. A (143 parts): outline and mounting holes follow drawing dimensions. B (78): usable for outline checks, but some features are scaled from drawings or estimated. C (18): looks and rough size only; no dimension drawing, so mounting holes need measurement. The README lists known estimated features part by part (for example SG92R and MG90S flanges and mounting holes are estimated).
+- Coordinates: Z = 0 is the board or mounting plane, pins go toward -Z, up is +Z, front is -Y. The bounding box includes pins, leads, connectors, and overhangs, so compare the named catalog dimensions and `holes` coordinates rather than the raw box.
+- Prefer STEP for B-rep work. All 329 STL files load in trimesh 5.2.2, but many are multi-body, and 70 of the 265 drawn-part STLs have at least one body that trimesh does not report as watertight. Do not use those STLs as boolean operands without checking them.
+- License: CC BY 4.0 for the library, which requires credit such as `電子部品 3Dライブラリ / sin1's studio / CC BY 4.0 / https://github.com/sin1n24/electronic-parts-3d`, and a note if the geometry was changed. `M5Stack/` and the catalog files `catalog/mesh/m5_*` and `catalog/thumb/m5_*` are MIT, Copyright (c) 2021 M5Stack; keep that notice when redistributing them. GitHub reports the repository license as NOASSERTION because it does not detect CC BY.
+- The library is data, not a tool. It ships no installer or scripts; the browser viewer (`catalog/part.js`, `catalog/list.js`) only loads local mesh files and uses `sessionStorage`. Do not vendor the clone into a project repository.
+
 ## After a failure
 
 1. Record the command, exit code, and stderr.
