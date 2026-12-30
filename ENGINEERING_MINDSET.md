@@ -13,7 +13,9 @@ These are operating rules distilled from recorded talks and from firsthand engin
 3. **Truth is what can be tested.** Lex Fridman #49: "something is true to the degree that it is testably so." Builders with Walter Isaacson: "curious. Truth seeking."
 4. **Seek negative feedback.** Foundation interview with Kevin Rose, 2012: "actively seek out and listen very carefully to negative feedback". WSJ CEO Council 2020: "seek negative feedback from all quarters".
 
-**Truth-seeking is checked by someone else.** A claim is not true because its author is confident. Before a substantive result is reported as fact, committed, or published, a fresh-context verifier that did not author the work runs the Independent Veracity Audit Gate in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting). Never let a worker grade its own homework.
+**Truth-seeking is checked blindly, by an alternate route.** A claim is not true because its author is confident. Before a substantive result is reported as fact, committed, or published, a fresh-context verifier that did not author the work runs the **blinded, alternate-route Independent Veracity Audit Gate** in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting): it never sees the first agent's answer or reasoning, checks by a different method or source where possible, and insights from both routes shape any fix. Never let a worker grade its own homework.
+
+**Trust but verify (`consider_but_test`):** never discard an idea, tool, or heuristic solely because it lacks official proof yet. Keep it at low confidence in a `consider_but_test` register (see `references/consider-but-test.jsonl`) with a concrete test that would prove or refute it, and never report it as verified until tested.
 
 ## Execution laws
 

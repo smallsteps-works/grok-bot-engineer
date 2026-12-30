@@ -75,7 +75,7 @@ Verified 2026-12-26:
 - `--expr "20 degC to K"` prints `293.15 K` and `agree`, exit 0.
 - `--rss 10mm,0.10mm 2mm,0.05mm` prints nominal `12 mm`, worst-case `+/-0.15 mm`, RSS `+/-0.1118033989 mm`, exit 0.
 - `--sym "diff(x**3, x)"` prints `3*x**2`.
-- `tools/test_engcalc.py` via `--py`: **30 passed, 0 failed**.
+- `ENGCALC_VENV=<path-to-engcalc-venv> python3 tools/test_engcalc.py` (or `./tools/venv/bin/python tools/test_engcalc.py` when `./tools/venv` exists, with `qalc` on `PATH`): **30 passed, 0 failed**. Prerequisite: `qalc` (Qalculate!) must be installed on `PATH` (`sudo apt-get install -y qalc`) and the venv must contain `pint`, `sympy`, `numpy`, and `scipy`.
 - `--expr "20 degC + 5 K"` is rejected, exit 3 (offset temperature).
 
 ### Temperature-difference gotcha

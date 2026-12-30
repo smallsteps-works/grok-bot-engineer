@@ -157,7 +157,11 @@ The ADR records a decision. It is not proof that the software works. Only determ
 
 **Core rule: never let a worker grade its own homework.**
 
-Any substantive deliverable must pass an **Independent Veracity Audit** by a **fresh-context verifier** before it is reported as fact, committed, or published. The verifier is a separate subagent, or a deterministic verification script, that did **not** author the work.
+Any substantive deliverable must pass a **blinded, alternate-route Independent Veracity Audit** by a **fresh-context verifier** before it is reported as fact, committed, or published. The verifier is a separate subagent, or a deterministic verification script, that did **not** author the work.
+
+- **Blinded:** the verifier receives only the claims or questions to check and the primary inputs/artifacts — **not** the first agent's answer, conclusion, or reasoning.
+- **Alternate route:** where possible, the verifier checks by a different method, independent data source, different solver/tool, or alternate analysis rather than re-tracing the author's steps.
+- **Joint synthesis:** when the two routes disagree or surface different caveats, insights from **both** routes shape the fix and final result — not merely a binary pass/fail verdict.
 
 Substantive deliverables include a research corpus; a quote, citation, or attribution table; a numerical sizing, calculation, or simulation; a CAD, BOM, or tolerance spec; a software or firmware architecture or ADR; a safety or regulatory claim; a user manual or residual-risk warning; and any subagent output.
 
