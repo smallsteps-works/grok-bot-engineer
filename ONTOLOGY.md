@@ -10,6 +10,8 @@ If it disagrees with an active skill or with the project owner's own terms, the 
 
 Graph size: **135 nodes**, **315 typed edges**.
 
+Optional node fields: `evidence` (`measured` | `simulated` | `assumed` | `placeholder`; no `proven_in_lab` tier until a running lab gate exists) and `failure` (`symptom`, `root_cause`, `fix`, `self_check {method, recipe, pass_when}` on `failure_mode` nodes).
+
 ## Relation types
 
 Every edge has exactly one of these types. Direction matters.
@@ -55,7 +57,7 @@ A patent draft, a render, a CAD collision pass, or a roadmap can sit on this pat
 | `stated_vs_root` | Stated solution versus root need | concept | The proposed embodiment is a hypothesis. The root need may be met by a simpler embodiment. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `fm_wrong_problem` | Solving the stated solution instead of the need | failure_mode | Effort goes into an embodiment the user did not need. | `systems-and-ai/01-gestalt-and-problem-framing.md`, `systems-and-ai/05-senior-rigor-junior-curiosity.md` | — |
 | `engineering_mindset` | Engineering mindset and operating maxims | concept | Foundational operating rules for every domain: first principles, question requirements, delete before simplify, urgency, negative feedback, truth-seeking, and Any user input is error. | [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md), [references/ELON_INTERVIEW_CORPUS.md](references/ELON_INTERVIEW_CORPUS.md) | — |
-| `veracity_audit_gate` | Independent veracity audit gate | gate | Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work independently checks quotes, attributions, numbers, simulations, licenses, and safety claims. Discrepancies are fixed, labeled UNVERIFIED, or removed, and re-verified. | [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md), [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md) | — |
+| `veracity_audit_gate` | Independent veracity audit gate | gate | Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work runs a blinded, alternate-route check (without seeing the first agent's answer or reasoning, using a different method, source, or solver where possible) on quotes, attributions, numbers, simulations, licenses, and safety claims. Insights from both routes shape any fix; unresolved gaps are labeled UNVERIFIED or removed and re-verified. | [TEAM-OPTIMIZATION-PROTOCOL.md](TEAM-OPTIMIZATION-PROTOCOL.md), [VIRTUAL-LAB-AND-EXECUTION.md](VIRTUAL-LAB-AND-EXECUTION.md), [ENGINEERING_MINDSET.md](ENGINEERING_MINDSET.md) | — |
 
 ## Stage 1: First-Principles Physics, Requirements and System Architecture
 

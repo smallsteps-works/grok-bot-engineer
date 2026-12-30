@@ -10,6 +10,10 @@ A curated, domain-by-domain map of **open-source, CLI/Python/headless engineerin
 - **Installable CLI / Headless:** Verified active open-source tool with clean CLI/Python entrypoint (`apt`, `pip`/`uv`, `conda`, or binary release).
 - **Reference / Specialized:** Requires container/Nix/PDK setup (e.g., Docker, Nix, foundry PDK) or heavier workstation resources; use when the domain specifically warrants it.
 
+## Evidence Tiers (Mapped to Engineering Evidence Labels)
+
+Every tool or library claim carries an explicit evidence tier: `measured` (run and verified on real hardware or live CLI output), `simulated` (verified in a solver/kernel only, not yet calibrated physically), `assumed` (from upstream docs/datasheets, not yet run locally), `placeholder` (scoping only), or `consider_but_test` (unproven idea/tool kept with a concrete test rather than discarded; see `references/consider-but-test.jsonl`).
+
 > **Senior Rigor Rule:** Every tool below is a *model* or *automation engine*, not physical truth. Pair every domain toolchain with unit checks (`engcalc`), the 3-step Tool Review Ritual ([TOOL-PLAYBOOKS.md](TOOL-PLAYBOOKS.md)), a Sim-to-Real Calibration Gate, and Test-to-Failure margin discovery ([VIRTUAL-LAB-AND-EXECUTION.md](../VIRTUAL-LAB-AND-EXECUTION.md)).
 
 ---

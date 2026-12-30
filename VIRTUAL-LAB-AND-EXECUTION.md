@@ -223,7 +223,7 @@ Before trusting a sweep, FEA, or Hardware CI result, and again before a freeze, 
 
 The overview estimate audit, the sim-to-real calibration gate, and Hardware CI produce evidence. They do not, by themselves, confirm that a reported claim matches that evidence.
 
-Before a sweep, FEA, Hardware CI result, CAD or BOM claim, or other substantive deliverable is reported as fact, committed, or published, pass the Independent Veracity Audit Gate in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting). A fresh-context verifier that did not author the work rechecks the claims: quotes and attributions against the primary source, key numbers with `engcalc` or an independent script, deterministic script output, and the explicit sim-to-real calibration status. Never present an uncalibrated simulation as real-world proof.
+Before a sweep, FEA, Hardware CI result, CAD or BOM claim, or other substantive deliverable is reported as fact, committed, or published, pass the **blinded, alternate-route Independent Veracity Audit Gate** in [TEAM-OPTIMIZATION-PROTOCOL.md, section 3b](TEAM-OPTIMIZATION-PROTOCOL.md#3b-mandatory-independent-veracity-audit-gate-cross-cutting). A fresh-context verifier that did not author the work receives only the claims to check (never the first agent's answer or reasoning), verifies by a different method, source, or solver where possible (quotes against primary source, key numbers via an independent calculation, deterministic script output, and explicit sim-to-real calibration status), and insights from **both** routes shape any fix. Never present an uncalibrated simulation as real-world proof.
 
 A discrepancy is fixed, labeled `UNVERIFIED`, or removed, and re-verified before delivery. On a major deliverable, emit a short Veracity Audit Verdict: what was checked, what was caught and fixed, and any remaining caveats.
 
@@ -322,15 +322,25 @@ A render can catch a floating part. It cannot retire a physics risk. If the ugly
 
 Every time a simulation, print, test rig, or prototype fails, do both of these before the next design change is called progress:
 
-1. Append a 5-line entry to the project's failure log:
+1. Append a structured entry to the project's failure log, including a deterministic `self_check` (`method`, `recipe`, `pass_when`):
 
 ```text
 Symptom:
 Root cause:
 Governing physics:
 Fix:
+Self-check (method | recipe | pass_when):
 Permanent check added:
 ```
+
+### Proof-Lab discipline (pre-registration, planted faults & results ledger)
+
+Adapted from cross-domain proof-lab practice as a lightweight discipline on top of Virtual Lab sweeps (not a separate continuous lab):
+
+- **Pre-register before running:** state the `claim`, quantitative `expected` result with units, `kill_condition`, explicit `scope` and `exclusions`, and at least one planted fault (`mutant`) the check must catch.
+- **Checks must be seen to fail:** a check you have never seen fail proves nothing. Plant a deliberate fault (violated limit, wrong sign, bad unit, broken link) and confirm the check rejects it.
+- **Hash artifacts and keep a ledger:** record the artifact SHA-256, rerun command, seed, and pinned tool versions, and append both passing and failing runs to a `results-ledger.jsonl` (never delete failures).
+- **Escalate refutations:** a run that contradicts an existing textbook or ontology claim is never auto-merged; route it through the blinded Independent Veracity Audit Gate. Simulation artifacts stay labeled `simulated` until anchored by the physical Sim-to-Real Calibration Gate.
 
 2. Add one permanent deterministic check to Hardware CI that would have caught that failure. If the failure was a tool gotcha, also patch [tools/TOOL-PLAYBOOKS.md](tools/TOOL-PLAYBOOKS.md).
 

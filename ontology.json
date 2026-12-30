@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "title": "Engineering taxonomy and ontology: idea to product in a happy consumer's hands",
-  "updated": "2026-12-26",
+  "updated": "2026-12-30",
   "authority": "If this ontology disagrees with an active skill or with the project owner's own terms, the skill and the owner's terms win until they accept a change.",
   "relation_types": {
     "constrains": "A constrains B: A sets a limit, interface, or condition that B must satisfy. B may not violate A without an explicit, recorded change to A.",
@@ -1431,7 +1431,17 @@
         "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md",
         "systems-and-ai/02-simulation-and-deterministic-verification.md"
       ],
-      "playbooks": []
+      "playbooks": [],
+      "failure": {
+        "symptom": "Authoring agent reports its own calculation, simulation, or research claim as verified without an independent check.",
+        "root_cause": "Confirmation bias and shared context hide unit errors, misattributions, and unrun commands from the author.",
+        "fix": "Run the blinded, alternate-route Independent Veracity Audit Gate before reporting, committing, or publishing.",
+        "self_check": {
+          "method": "static",
+          "recipe": "Confirm a fresh-context verifier checked the claims without seeing the first agent's reasoning and emitted a Veracity Audit Verdict.",
+          "pass_when": "Independent verdict recorded with 0 unresolved discrepancies."
+        }
+      }
     },
     {
       "id": "fm_doc_substitute",
@@ -1532,7 +1542,8 @@
       "playbooks": [
         "tools/TOOL-PLAYBOOKS.md#8-doe-parametric-sweep-recipe",
         "tools/TOOL-PLAYBOOKS.md#2-parametric-cad-and-b-rep-verification"
-      ]
+      ],
+      "evidence": "measured"
     },
     {
       "id": "ugly_prototype",
@@ -1572,7 +1583,17 @@
         "VIRTUAL-LAB-AND-EXECUTION.md",
         "systems-and-ai/06-anti-patterns-and-proof-of-reality-gate.md"
       ],
-      "playbooks": []
+      "playbooks": [],
+      "failure": {
+        "symptom": "Simulation or DoE sweep predicts margin that fails on physical hardware.",
+        "root_cause": "Uncalibrated boundary conditions, friction, contact resistance, or material properties diverge from physical reality.",
+        "fix": "Anchor the model with at least one physical Sim-to-Real Calibration Gate measurement before trusting sweep optima.",
+        "self_check": {
+          "method": "measure",
+          "recipe": "Compare model prediction against a physical benchtop test on a held-out operating point and compute prediction error.",
+          "pass_when": "Model labeled simulated until physical calibration error is measured and within stated tolerance."
+        }
+      }
     },
     {
       "id": "test_to_failure",
@@ -1601,7 +1622,8 @@
       ],
       "playbooks": [
         "tools/TOOL-PLAYBOOKS.md#three-check-sanity-pattern"
-      ]
+      ],
+      "evidence": "measured"
     },
     {
       "id": "fm_precise_but_inaccurate",
@@ -1625,7 +1647,17 @@
         "VIRTUAL-LAB-AND-EXECUTION.md",
         "hardware/06-hardware-failure-modes-and-red-teaming.md"
       ],
-      "playbooks": []
+      "playbooks": [],
+      "failure": {
+        "symptom": "Design passes nominal checks but fails unexpectedly under load, thermal, or tolerance variation.",
+        "root_cause": "Only nominal conditions were checked; the true cliff to failure was never discovered.",
+        "fix": "Run Step 5 Test-to-Failure margin discovery (increase governing stress until failure) and add the discovered cliff to Hardware CI limits.json.",
+        "self_check": {
+          "method": "simulation",
+          "recipe": "Sweep governing load/thermal parameter past nominal until failure mode triggers and record safety factor.",
+          "pass_when": "Quantified failure mode and safety factor recorded in verification report."
+        }
+      }
     },
     {
       "id": "pcb_ecad",
@@ -1741,13 +1773,14 @@
       "name": "Independent veracity audit gate",
       "stage": 0,
       "kind": "gate",
-      "summary": "Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work independently checks quotes, attributions, numbers, simulations, licenses, and safety claims. Discrepancies are fixed, labeled UNVERIFIED, or removed, and re-verified.",
+      "summary": "Mandatory cross-cutting gate: never let a worker grade its own homework. Before a substantive deliverable or subagent output is reported as fact, committed, or published, a fresh-context verifier that did not author the work runs a blinded, alternate-route check (without seeing the first agent's answer or reasoning, using a different method, source, or solver where possible) on quotes, attributions, numbers, simulations, licenses, and safety claims. Insights from both routes shape any fix; unresolved gaps are labeled UNVERIFIED or removed and re-verified.",
       "chapters": [
         "TEAM-OPTIMIZATION-PROTOCOL.md",
         "VIRTUAL-LAB-AND-EXECUTION.md",
         "ENGINEERING_MINDSET.md"
       ],
-      "playbooks": []
+      "playbooks": [],
+      "evidence": "measured"
     }
   ],
   "edges": [
